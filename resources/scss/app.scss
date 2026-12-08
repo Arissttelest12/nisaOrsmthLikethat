@@ -1,0 +1,202 @@
+// Google Fonts: Fraunces (Headings) & Plus Jakarta Sans (Body)
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+
+// ==========================================
+// DESIGN TOKENS - UD. Abon Ibu Karwati
+// ==========================================
+
+// Color Palette
+$primary:       #B5502E;  // Terracotta Abon
+$primary-dark:  #7A3418;  // Cokelat Karamel
+$primary-light: #F6E6DE;  // Terracotta Tint
+$secondary:     #5C5450;  // Slate Muted
+$body-bg:       #FBF3E9;  // Krem Hangat
+$body-color:    #2C2523;  // Dark Roast
+$surface:       #FFFFFF;  // Surface Card & Table
+$success:       #4E7A3D;  // Halal Green / Stok Aman
+$success-bg:    #EAF3E7;
+$warning:       #D99B2B;  // Ambang Batas Stok
+$warning-bg:    #FEF5E7;
+$warning-text:  #875402;  // Accessible dark text for warning badge (WCAG AA 4.5:1+)
+$danger:        #B23A2E;  // Kritis / Ditolak / Stockout
+$danger-bg:     #FDEDEC;
+$info:          #2A6F97;  // Navy Distribusi
+$info-bg:       #E8F4FA;
+
+// Typography
+$font-family-sans-serif: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+$font-family-serif: 'Fraunces', Georgia, serif;
+$font-family-base: $font-family-sans-serif;
+$headings-font-family: $font-family-serif;
+$headings-font-weight: 600;
+$headings-color: #201715;
+
+// Spacing & Radius
+$border-radius: 10px;
+$border-radius-sm: 6px;
+$border-radius-lg: 16px;
+
+// Shadows
+$box-shadow-sm: 0 1px 3px rgba(44, 37, 35, 0.06), 0 1px 2px rgba(44, 37, 35, 0.04);
+$box-shadow: 0 4px 12px rgba(44, 37, 35, 0.08);
+$box-shadow-lg: 0 8px 24px rgba(44, 37, 35, 0.12);
+
+// Component Defaults
+$card-border-color: rgba(181, 80, 46, 0.12);
+$card-cap-bg: transparent;
+$table-border-color: rgba(44, 37, 35, 0.08);
+$input-border-color: #D9CFC7;
+$input-focus-border-color: $primary;
+$input-focus-box-shadow: 0 0 0 0.25rem rgba(181, 80, 46, 0.2);
+
+// Import Bootstrap
+@import "bootstrap/scss/bootstrap";
+
+// ==========================================
+// CUSTOM UTILITIES & ATOMS
+// ==========================================
+
+body {
+    background-color: $body-bg;
+    color: $body-color;
+    font-family: $font-family-base;
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4, .brand-font {
+    font-family: $headings-font-family;
+    letter-spacing: -0.01em;
+}
+
+// Brand Navbar & Sidebar
+.siabon-brand-badge {
+    background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+    color: #fff;
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-family: $headings-font-family;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.siabon-sidebar {
+    background-color: #FFFFFF;
+    border-right: 1px solid rgba(181, 80, 46, 0.12);
+    min-height: 100vh;
+    padding-top: 1.5rem;
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.02);
+
+    .nav-item {
+        margin-bottom: 0.25rem;
+    }
+
+    .nav-link {
+        color: #5C5450;
+        font-weight: 500;
+        padding: 0.65rem 1.25rem;
+        border-radius: 8px;
+        margin: 0 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.15s ease-in-out;
+
+        &:hover {
+            color: $primary-dark;
+            background-color: $primary-light;
+        }
+
+        &.active {
+            color: #FFFFFF;
+            background-color: $primary;
+            font-weight: 600;
+        }
+
+        svg {
+            width: 1.2rem;
+            height: 1.2rem;
+        }
+    }
+}
+
+// Cards
+.card-siabon {
+    background-color: $surface;
+    border: 1px solid rgba(181, 80, 46, 0.12);
+    border-radius: $border-radius;
+    box-shadow: $box-shadow-sm;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+        box-shadow: $box-shadow;
+    }
+}
+
+// Mobile-First Touch Targets (min 44px)
+.btn-mobile-touch {
+    min-height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 0.6rem 1.25rem;
+}
+
+// High-contrast custom badges for WCAG AA
+.badge-stok-aman {
+    background-color: $success-bg;
+    color: #1e4514;
+    border: 1px solid rgba(78, 122, 61, 0.3);
+    font-weight: 600;
+}
+
+.badge-stok-kritis {
+    background-color: $danger-bg;
+    color: #781c13;
+    border: 1px solid rgba(178, 58, 46, 0.3);
+    font-weight: 600;
+}
+
+.badge-stok-overstock {
+    background-color: $warning-bg;
+    color: $warning-text;
+    border: 1px solid rgba(217, 155, 43, 0.3);
+    font-weight: 600;
+}
+
+// Sticky Data Tables
+.table-responsive-sticky {
+    max-height: 600px;
+    overflow-y: auto;
+
+    thead th {
+        position: sticky;
+        top: 0;
+        background-color: #F8EFE4;
+        color: #4A3E39;
+        z-index: 2;
+        border-bottom: 2px solid rgba(181, 80, 46, 0.2);
+    }
+}
+
+// Focus visible styles
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid $primary !important;
+    outline-offset: 2px !important;
+}
+
+// Progress Bar for Stock Proportion
+.stock-progress {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #E6DDD5;
+    overflow: hidden;
+
+    .stock-progress-bar {
+        height: 100%;
+        transition: width 0.4s ease;
+    }
+}
