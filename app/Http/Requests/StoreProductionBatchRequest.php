@@ -18,7 +18,6 @@ class StoreProductionBatchRequest extends FormRequest
             'tanggal_produksi' => ['required', 'date'],
             'jumlah_dihasilkan' => ['required', 'numeric', 'gt:0'],
             'tanggal_kedaluwarsa' => ['required', 'date', 'after:tanggal_produksi'],
-            'status_qc' => ['required', 'in:menunggu,lolos,ditolak'],
             'catatan_qc' => ['nullable', 'string', 'max:255'],
             'materials' => ['required', 'array', 'min:1'],
             'materials.*.raw_material_id' => ['required', 'exists:raw_materials,id'],

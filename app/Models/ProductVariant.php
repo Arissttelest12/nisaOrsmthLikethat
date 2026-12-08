@@ -73,4 +73,15 @@ class ProductVariant extends Model
     {
         return $this->hasMany(StockAlert::class);
     }
+
+    public function availableStock(): float
+    {
+        $reserved = array_key_exists('reserved_qty', $this->attributes)
+            ? (float) ($this->attributes['reserved_qty'] ?? 0)
+            : (float) $this->orderItems()
+                ->whereHas('order', fn ($q) => $q->whereNotIn('status_order', ['selesai', 'dibatalkan']))
+                ->sum('jumlah');
+
+        return max(0.0, (float) $this->stok_saat_ini - $reserved);
+    }
 }

@@ -60,10 +60,12 @@ class ProductionController extends Controller
 
             return redirect()->route('production.show', $batch)
                 ->with('success', "Batch produksi [{$batch->kode_batch}] berhasil dibuat dan bahan baku telah dipotong dari persediaan.");
-        } catch (InsufficientStockException $e) {
+        } catch (InsufficientStockException | \DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Terjadi kendala saat memproses batch produksi: ' . $e->getMessage());
+            report($e);
+
+            return back()->withInput()->with('error', 'Terjadi kendala saat memproses batch produksi. Silakan periksa kembali data Anda.');
         }
     }
 
@@ -98,8 +100,12 @@ class ProductionController extends Controller
                 : "Batch [{$batch->kode_batch}] ditolak pada verifikasi QC.";
 
             return redirect()->route('production.show', $batch)->with('success', $msg);
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal memperbarui status QC: ' . $e->getMessage());
+            report($e);
+
+            return back()->with('error', 'Terjadi kendala saat memperbarui status QC.');
         }
     }
 }

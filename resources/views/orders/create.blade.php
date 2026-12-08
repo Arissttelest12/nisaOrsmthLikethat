@@ -88,8 +88,9 @@
                                                     required>
                                                 <option value="">-- Pilih Varian --</option>
                                                 @foreach($variants as $v)
-                                                    <option value="{{ $v->id }}" data-price="{{ $v->harga_jual }}" data-stock="{{ $v->stok_saat_ini }}">
-                                                        {{ $v->sku }} — {{ $v->product->nama_produk }} ({{ $v->ukuran_kemasan }}) | Sedia: {{ number_format($v->stok_saat_ini, 0) }} pcs
+                                                    @php $avail = $v->availableStock(); @endphp
+                                                    <option value="{{ $v->id }}" data-price="{{ $v->harga_jual }}" data-stock="{{ $avail }}">
+                                                        {{ $v->sku }} — {{ $v->product->nama_produk }} ({{ $v->ukuran_kemasan }}) | Sedia: {{ number_format($avail, 0) }} pcs
                                                     </option>
                                                 @endforeach
                                             </select>

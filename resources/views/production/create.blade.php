@@ -53,11 +53,10 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Status Awal QC <span class="text-danger">*</span></label>
-                        <select name="status_qc" class="form-select">
-                            <option value="menunggu" selected>Menunggu Pengujian Mutu (Stok produk belum masuk)</option>
-                            <option value="lolos">Langsung Lolos QC (Stok produk langsung bertambah)</option>
-                        </select>
+                        <label class="form-label fw-semibold">Status Awal QC</label>
+                        <div class="form-control bg-light text-muted">
+                            Menunggu Pengujian Mutu (verifikasi dilakukan setelah batch dibuat)
+                        </div>
                     </div>
 
                     <div class="mb-3">

@@ -51,7 +51,13 @@ class OrderController extends Controller
         Gate::authorize('create', Order::class);
 
         $customers = Customer::orderBy('nama_pelanggan')->get();
-        $variants = ProductVariant::with('product')->where('stok_saat_ini', '>', 0)->orderBy('sku')->get();
+        $variants = ProductVariant::with('product')
+            ->withSum(['orderItems as reserved_qty' => function ($q) {
+                $q->whereHas('order', fn ($oq) => $oq->whereNotIn('status_order', ['selesai', 'dibatalkan']));
+            }], 'jumlah')
+            ->where('stok_saat_ini', '>', 0)
+            ->orderBy('sku')
+            ->get();
 
         return view('orders.create', compact('customers', 'variants'));
     }
@@ -65,10 +71,12 @@ class OrderController extends Controller
 
             return redirect()->route('orders.show', $order)
                 ->with('success', "Pesanan [{$order->kode_order}] berhasil dibuat. Stok fisik produk belum dipotong sampai barang dikonfirmasi terkirim.");
-        } catch (InsufficientStockException $e) {
+        } catch (InsufficientStockException | \DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal memproses pesanan: ' . $e->getMessage());
+            report($e);
+
+            return back()->withInput()->with('error', 'Terjadi kendala saat memproses pesanan. Silakan coba lagi.');
         }
     }
 
@@ -92,8 +100,12 @@ class OrderController extends Controller
 
             return redirect()->route('orders.show', $order)
                 ->with('success', "Pesanan [{$order->kode_order}] berhasil dibatalkan. Tidak ada perubahan pada stok fisik.");
-        } catch (\Throwable $e) {
+        } catch (\DomainException $e) {
             return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Terjadi kendala saat membatalkan pesanan.');
         }
     }
 
@@ -103,9 +115,17 @@ class OrderController extends Controller
 
         $request->validate(['status' => 'required|in:baru,diverifikasi,diproses']);
 
-        $this->orderService->updateStatus($order, $request->status);
+        try {
+            $this->orderService->updateStatus($order, $request->status);
 
-        return redirect()->route('orders.show', $order)
-            ->with('success', "Status pesanan berhasil diperbarui menjadi {$request->status}.");
+            return redirect()->route('orders.show', $order)
+                ->with('success', "Status pesanan berhasil diperbarui menjadi {$request->status}.");
+        } catch (\DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->with('error', 'Terjadi kendala saat memperbarui status pesanan.');
+        }
     }
 }

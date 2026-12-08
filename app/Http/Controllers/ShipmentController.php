@@ -52,9 +52,19 @@ class ShipmentController extends Controller
         return view('shipments.index', compact('shipments', 'pendingOrders'));
     }
 
-    public function create(Order $order): View
+    public function create(Order $order): View|RedirectResponse
     {
         Gate::authorize('create', Shipment::class);
+
+        if ($order->shipment()->exists()) {
+            return redirect()->route('orders.show', $order)
+                ->with('error', 'Pesanan ini sudah memiliki Surat Jalan pengiriman.');
+        }
+
+        if (! in_array($order->status_order, ['baru', 'diverifikasi', 'diproses'], true)) {
+            return redirect()->route('orders.show', $order)
+                ->with('error', 'Surat jalan hanya dapat dibuat untuk pesanan berstatus baru, diverifikasi, atau diproses.');
+        }
 
         $order->load(['customer', 'items.productVariant.product']);
 
@@ -70,8 +80,12 @@ class ShipmentController extends Controller
 
             return redirect()->route('shipments.show', $shipment)
                 ->with('success', "Surat Jalan [{$shipment->no_surat_jalan}] berhasil diterbitkan.");
-        } catch (\Throwable $e) {
+        } catch (\DomainException $e) {
             return back()->withInput()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withInput()->with('error', 'Terjadi kendala saat menerbitkan Surat Jalan.');
         }
     }
 
@@ -93,10 +107,12 @@ class ShipmentController extends Controller
 
             return redirect()->route('shipments.show', $shipment)
                 ->with('success', "Pengiriman telah dikonfirmasi 'Diterima'. Stok produk jadi telah resmi dipotong dan pesanan selesai.");
-        } catch (InsufficientStockException $e) {
+        } catch (InsufficientStockException | \DomainException $e) {
             return back()->with('error', $e->getMessage());
         } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal memproses konfirmasi penerimaan: ' . $e->getMessage());
+            report($e);
+
+            return back()->with('error', 'Terjadi kendala saat memproses konfirmasi penerimaan pengiriman.');
         }
     }
 

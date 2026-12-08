@@ -71,10 +71,9 @@
 
                     <div class="mb-4">
                         <label class="form-label fw-semibold">Status Awal Pengiriman</label>
-                        <select name="status_pengiriman" class="form-select">
-                            <option value="dikirim" selected>Dalam Pengiriman (Sedang dibawa kurir)</option>
-                            <option value="dijadwalkan">Dijadwalkan (Menunggu armada siap)</option>
-                        </select>
+                        <div class="form-control bg-light text-muted">
+                            Dikirim (Surat jalan terbit langsung berstatus dalam pengiriman)
+                        </div>
                     </div>
 
                     <div class="alert alert-warning py-2 px-3 small d-flex align-items-center gap-2 mb-4" role="alert">

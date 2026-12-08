@@ -2,19 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\InsufficientStockException;
 use App\Http\Requests\StoreRawMaterialMovementRequest;
 use App\Http\Requests\StoreRawMaterialRequest;
 use App\Models\RawMaterial;
 use App\Models\RawMaterialMovement;
 use App\Models\Supplier;
+use App\Services\RawMaterialService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class RawMaterialController extends Controller
 {
+    public function __construct(
+        protected RawMaterialService $rawMaterialService
+    ) {}
+
     public function index(Request $request): View
     {
         Gate::authorize('viewAny', RawMaterial::class);
@@ -35,20 +40,23 @@ class RawMaterialController extends Controller
     {
         Gate::authorize('create', RawMaterial::class);
 
-        $data = $request->validated();
-        $data['stok_saat_ini'] = $data['stok_saat_ini'] ?? 0;
+        try {
+            $this->rawMaterialService->createRawMaterial($request->validated(), $request->user());
 
-        RawMaterial::create($data);
+            return redirect()->route('raw-materials.index')
+                ->with('success', 'Bahan baku baru berhasil ditambahkan.');
+        } catch (\Throwable $e) {
+            report($e);
 
-        return redirect()->route('raw-materials.index')
-            ->with('success', 'Bahan baku baru berhasil ditambahkan.');
+            return back()->withInput()->with('error', 'Terjadi kendala saat menyimpan bahan baku baru.');
+        }
     }
 
     public function update(StoreRawMaterialRequest $request, RawMaterial $rawMaterial): RedirectResponse
     {
         Gate::authorize('update', $rawMaterial);
 
-        $rawMaterial->update($request->validated());
+        $this->rawMaterialService->updateRawMaterial($rawMaterial, $request->validated());
 
         return redirect()->route('raw-materials.index')
             ->with('success', "Data bahan baku [{$rawMaterial->nama_bahan}] berhasil diperbarui.");
@@ -68,44 +76,18 @@ class RawMaterialController extends Controller
     {
         Gate::authorize('create', RawMaterial::class);
 
-        $validated = $request->validated();
+        try {
+            $this->rawMaterialService->recordMovement($request->validated(), $request->user());
 
-        DB::transaction(function () use ($validated, $request) {
-            /** @var RawMaterial $material */
-            $material = RawMaterial::where('id', $validated['raw_material_id'])
-                ->lockForUpdate()
-                ->firstOrFail();
+            return redirect()->route('raw-materials.index')
+                ->with('success', 'Mutasi stok bahan baku berhasil dicatat ke dalam buku besar logistik.');
+        } catch (InsufficientStockException | \DomainException $e) {
+            return back()->withInput()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            report($e);
 
-            $stokSebelum = (float) $material->stok_saat_ini;
-            $jumlah = (float) $validated['jumlah'];
-
-            if ($validated['jenis_transaksi'] === 'keluar') {
-                if ($stokSebelum < $jumlah) {
-                    throw new \RuntimeException("Stok saat ini ({$stokSebelum} {$material->satuan}) tidak mencukupi untuk pengeluaran {$jumlah} {$material->satuan}.");
-                }
-                $stokSesudah = $stokSebelum - $jumlah;
-            } else {
-                $stokSesudah = $stokSebelum + $jumlah;
-            }
-
-            $material->stok_saat_ini = $stokSesudah;
-            $material->save(); // Triggers Observer
-
-            RawMaterialMovement::create([
-                'raw_material_id' => $material->id,
-                'supplier_id' => $validated['supplier_id'] ?? null,
-                'user_id' => $request->user()->id,
-                'jenis_transaksi' => $validated['jenis_transaksi'],
-                'jumlah' => $jumlah,
-                'stok_sebelum' => $stokSebelum,
-                'stok_sesudah' => $stokSesudah,
-                'tanggal' => $validated['tanggal'],
-                'catatan_qc' => $validated['catatan_qc'] ?? null,
-            ]);
-        });
-
-        return redirect()->route('raw-materials.index')
-            ->with('success', 'Mutasi stok bahan baku berhasil dicatat ke dalam buku besar logistik.');
+            return back()->withInput()->with('error', 'Terjadi kendala saat mencatat mutasi stok bahan baku.');
+        }
     }
 
     public function history(RawMaterial $rawMaterial): View

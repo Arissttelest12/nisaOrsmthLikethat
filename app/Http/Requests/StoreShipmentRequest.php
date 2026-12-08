@@ -16,7 +16,6 @@ class StoreShipmentRequest extends FormRequest
         return [
             'kurir' => ['required', 'string', 'max:100'],
             'tanggal_kirim' => ['required', 'date'],
-            'status_pengiriman' => ['nullable', 'in:dijadwalkan,dikirim,diterima,gagal'],
         ];
     }
 }
