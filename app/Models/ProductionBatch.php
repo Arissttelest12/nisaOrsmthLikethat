@@ -22,6 +22,7 @@ class ProductionBatch extends Model
         'kode_batch',
         'tanggal_produksi',
         'jumlah_dihasilkan',
+        'sisa_stok',
         'tanggal_kedaluwarsa',
         'status_qc',
         'catatan_qc',
@@ -31,9 +32,21 @@ class ProductionBatch extends Model
     {
         return [
             'jumlah_dihasilkan' => 'decimal:2',
+            'sisa_stok' => 'decimal:2',
             'tanggal_produksi' => 'date',
             'tanggal_kedaluwarsa' => 'date',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (ProductionBatch $batch) {
+            if ($batch->sisa_stok === null) {
+                $batch->sisa_stok = $batch->status_qc === 'lolos'
+                    ? (float) $batch->jumlah_dihasilkan
+                    : 0;
+            }
+        });
     }
 
     public function productVariant(): BelongsTo
@@ -60,5 +73,10 @@ class ProductionBatch extends Model
     public function productStockMovements(): HasMany
     {
         return $this->hasMany(ProductStockMovement::class);
+    }
+
+    public function stockAlerts(): HasMany
+    {
+        return $this->hasMany(StockAlert::class);
     }
 }

@@ -212,8 +212,15 @@
                 .then(res => res.json())
                 .then(res => {
                     const snapshots = res.data || [];
-                    // Group by date
-                    const dates = [...new Set(snapshots.map(s => s.snapshot_date))].sort();
+                    const formatShortDate = (raw) => {
+                        const iso = String(raw).slice(0, 10);
+                        const [y, m, d] = iso.split('-');
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                        return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1] || m} ${y}`;
+                    };
+
+                    // Group by normalized YYYY-MM-DD date
+                    const dates = [...new Set(snapshots.map(s => String(s.snapshot_date).slice(0, 10)))].sort();
 
                     // Group unique items
                     const datasets = [];
@@ -221,10 +228,11 @@
 
                     snapshots.forEach(s => {
                         const name = s.raw_material ? s.raw_material.nama_bahan : (s.product_variant ? s.product_variant.sku : 'Item');
+                        const dateKey = String(s.snapshot_date).slice(0, 10);
                         if (!rawItems[name]) {
                             rawItems[name] = {};
                         }
-                        rawItems[name][s.snapshot_date] = parseFloat(s.stok_saat_ini);
+                        rawItems[name][dateKey] = parseFloat(s.stok_saat_ini);
                     });
 
                     const colors = ['#B5502E', '#4E7A3D', '#D99B2B', '#2A6F97', '#7A3418', '#8B5CF6'];
@@ -248,7 +256,7 @@
                     new Chart(document.getElementById('stockTrendChart').getContext('2d'), {
                         type: 'line',
                         data: {
-                            labels: dates.length ? dates : ['Hari Ini'],
+                            labels: dates.length ? dates.map(formatShortDate) : ['Hari Ini'],
                             datasets: datasets.length ? datasets : [{ label: 'Belum Ada Data', data: [0] }]
                         },
                         options: {

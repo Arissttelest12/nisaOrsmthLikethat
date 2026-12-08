@@ -76,13 +76,14 @@ class ProductionService
                         $kodeBatch = sprintf('BTC-%s-%03d', $dateClean, $dailyCount);
                     }
 
-                    // 3. Create Production Batch record (always starts as 'menunggu')
+                    // 3. Create Production Batch record (always starts as 'menunggu', sisa_stok = 0)
                     $batch = ProductionBatch::create([
                         'product_variant_id' => $data['product_variant_id'],
                         'user_id' => $user->id,
                         'kode_batch' => $kodeBatch,
                         'tanggal_produksi' => $tanggal,
                         'jumlah_dihasilkan' => $data['jumlah_dihasilkan'],
+                        'sisa_stok' => 0,
                         'tanggal_kedaluwarsa' => Carbon::parse($data['tanggal_kedaluwarsa'])->format('Y-m-d'),
                         'status_qc' => 'menunggu',
                         'catatan_qc' => $data['catatan_qc'] ?? null,
@@ -154,6 +155,9 @@ class ProductionService
 
             $lockedBatch->status_qc = $status;
             $lockedBatch->catatan_qc = $catatan ?: $lockedBatch->catatan_qc;
+            if ($status === 'lolos') {
+                $lockedBatch->sisa_stok = $lockedBatch->jumlah_dihasilkan;
+            }
             $lockedBatch->save();
 
             if ($status === 'lolos') {

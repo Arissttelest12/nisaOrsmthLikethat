@@ -46,7 +46,7 @@
                     <th style="width: 5%;">No</th>
                     <th style="width: 18%;">Kode Batch</th>
                     <th style="width: 25%;">Varian Produk</th>
-                    <th style="width: 12%;" class="text-end">Hasil Produksi</th>
+                    <th style="width: 12%;" class="text-end">Hasil / Sisa</th>
                     <th style="width: 12%;">Tgl Produksi</th>
                     <th style="width: 12%;">Kedaluwarsa</th>
                     <th style="width: 10%;" class="text-center">Status QC</th>
@@ -67,15 +67,25 @@
                         </td>
                         <td class="text-end fw-bold fs-6 text-dark">
                             {{ number_format($b->jumlah_dihasilkan, 0, ',', '.') }} pcs
+                            @if($b->status_qc === 'lolos')
+                                <small class="d-block text-muted fw-normal">Sisa: {{ number_format($b->sisa_stok, 0, ',', '.') }} pcs</small>
+                            @endif
                         </td>
                         <td>{{ \Carbon\Carbon::parse($b->tanggal_produksi)->format('d/m/Y') }}</td>
                         <td>
                             @php
-                                $isNearExp = \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->diffInDays(now()) < 30;
+                                $expDate = \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->startOfDay();
+                                $isExpired = $expDate->lt(now()->startOfDay());
+                                $isNearExp = !$isExpired && $expDate->lte(now()->startOfDay()->addDays(30));
                             @endphp
-                            <span class="{{ $isNearExp ? 'text-danger fw-bold' : 'text-muted' }}">
-                                {{ \Carbon\Carbon::parse($b->tanggal_kedaluwarsa)->format('d/m/Y') }}
+                            <span class="{{ ($isExpired || $isNearExp) ? 'text-danger fw-bold' : 'text-muted' }}">
+                                {{ $expDate->format('d/m/Y') }}
                             </span>
+                            @if($isExpired && $b->sisa_stok > 0)
+                                <small class="d-block text-danger fw-semibold">Kedaluwarsa</small>
+                            @elseif($isNearExp && $b->sisa_stok > 0)
+                                <small class="d-block text-warning fw-semibold">H-30 Exp</small>
+                            @endif
                         </td>
                         <td class="text-center">
                             <x-badge-status :status="$b->status_qc" />

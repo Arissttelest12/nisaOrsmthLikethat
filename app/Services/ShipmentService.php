@@ -6,7 +6,9 @@ use App\Exceptions\InsufficientStockException;
 use App\Models\Order;
 use App\Models\ProductStockMovement;
 use App\Models\ProductVariant;
+use App\Models\ProductionBatch;
 use App\Models\Shipment;
+use App\Models\StockAlert;
 use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
@@ -78,7 +80,7 @@ class ShipmentService
     }
 
     /**
-     * Confirm shipment delivery: lock shipment, check status inside lock, deduct variant stocks, and mark order completed.
+     * Confirm shipment delivery: lock shipment, check status inside lock, deduct variant & FEFO batch stocks.
      */
     public function confirmDelivered(Shipment $shipment, User $user): Shipment
     {
@@ -135,21 +137,90 @@ class ShipmentService
                     );
                 }
 
-                $stokSesudah = $stokSebelum - $jumlah;
-                $variant->stok_saat_ini = $stokSesudah;
-                $variant->save(); // Triggers ProductVariantObserver -> StockLevelChanged
+                $hasPassedBatches = ProductionBatch::where('product_variant_id', $variant->id)
+                    ->where('status_qc', 'lolos')
+                    ->exists();
 
-                ProductStockMovement::create([
-                    'product_variant_id' => $variant->id,
-                    'production_batch_id' => null,
-                    'order_id' => $order->id,
-                    'user_id' => $user->id,
-                    'jenis_transaksi' => 'keluar',
-                    'jumlah' => $jumlah,
-                    'stok_sebelum' => $stokSebelum,
-                    'stok_sesudah' => $stokSesudah,
-                    'tanggal' => $today,
-                ]);
+                if ($hasPassedBatches) {
+                    // FEFO: lock non-expired QC-passed batches with remaining stock, earliest expiry first
+                    $eligibleBatches = ProductionBatch::where('product_variant_id', $variant->id)
+                        ->where('status_qc', 'lolos')
+                        ->where('sisa_stok', '>', 0)
+                        ->whereDate('tanggal_kedaluwarsa', '>=', $today)
+                        ->orderBy('tanggal_kedaluwarsa', 'asc')
+                        ->orderBy('id', 'asc')
+                        ->lockForUpdate()
+                        ->get();
+
+                    $eligibleStock = (float) $eligibleBatches->sum('sisa_stok');
+                    if ($eligibleStock < $jumlah) {
+                        throw new InsufficientStockException(
+                            "Stok batch layak kirim (belum kedaluwarsa) untuk produk [{$variant->sku}] tidak mencukupi. Layak kirim: {$eligibleStock}, Dibutuhkan: {$jumlah}."
+                        );
+                    }
+
+                    $stokSesudah = $stokSebelum - $jumlah;
+                    $variant->stok_saat_ini = $stokSesudah;
+                    $variant->save(); // Triggers ProductVariantObserver -> StockLevelChanged
+
+                    $remaining = $jumlah;
+                    $runningStock = $stokSebelum;
+
+                    foreach ($eligibleBatches as $batch) {
+                        if ($remaining <= 0) {
+                            break;
+                        }
+
+                        $batchAvailable = (float) $batch->sisa_stok;
+                        $deduct = min($batchAvailable, $remaining);
+
+                        $batch->sisa_stok = $batchAvailable - $deduct;
+                        $batch->save();
+
+                        if ((float) $batch->sisa_stok <= 0) {
+                            StockAlert::where('production_batch_id', $batch->id)
+                                ->where('sudah_ditangani', false)
+                                ->update([
+                                    'sudah_ditangani' => true,
+                                    'waktu_ditangani' => Carbon::now(),
+                                ]);
+                        }
+
+                        $afterBatch = $runningStock - $deduct;
+
+                        ProductStockMovement::create([
+                            'product_variant_id' => $variant->id,
+                            'production_batch_id' => $batch->id,
+                            'order_id' => $order->id,
+                            'user_id' => $user->id,
+                            'jenis_transaksi' => 'keluar',
+                            'jumlah' => $deduct,
+                            'stok_sebelum' => $runningStock,
+                            'stok_sesudah' => $afterBatch,
+                            'tanggal' => $today,
+                        ]);
+
+                        $runningStock = $afterBatch;
+                        $remaining -= $deduct;
+                    }
+                } else {
+                    // Legacy / initial stock without batch records
+                    $stokSesudah = $stokSebelum - $jumlah;
+                    $variant->stok_saat_ini = $stokSesudah;
+                    $variant->save(); // Triggers ProductVariantObserver -> StockLevelChanged
+
+                    ProductStockMovement::create([
+                        'product_variant_id' => $variant->id,
+                        'production_batch_id' => null,
+                        'order_id' => $order->id,
+                        'user_id' => $user->id,
+                        'jenis_transaksi' => 'keluar',
+                        'jumlah' => $jumlah,
+                        'stok_sebelum' => $stokSebelum,
+                        'stok_sesudah' => $stokSesudah,
+                        'tanggal' => $today,
+                    ]);
+                }
             }
 
             return $lockedShipment;

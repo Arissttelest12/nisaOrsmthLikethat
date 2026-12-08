@@ -82,6 +82,22 @@ class ProductVariant extends Model
                 ->whereHas('order', fn ($q) => $q->whereNotIn('status_order', ['selesai', 'dibatalkan']))
                 ->sum('jumlah');
 
-        return max(0.0, (float) $this->stok_saat_ini - $reserved);
+        $effectivePhysical = (float) $this->stok_saat_ini;
+
+        $hasPassedBatches = $this->productionBatches()
+            ->where('status_qc', 'lolos')
+            ->exists();
+
+        if ($hasPassedBatches) {
+            $nonExpiredStock = (float) $this->productionBatches()
+                ->where('status_qc', 'lolos')
+                ->where('sisa_stok', '>', 0)
+                ->whereDate('tanggal_kedaluwarsa', '>=', now()->toDateString())
+                ->sum('sisa_stok');
+
+            $effectivePhysical = min($effectivePhysical, $nonExpiredStock);
+        }
+
+        return max(0.0, $effectivePhysical - $reserved);
     }
 }

@@ -75,28 +75,35 @@ class OrderService
                             })
                             ->sum('jumlah');
 
-                        $availableStock = (float) $variant->stok_saat_ini - $reservedQty;
+                        // Check whether this variant tracks QC-passed batches (enforce non-expired batch stock)
+                        $totalBatches = ProductionBatch::where('product_variant_id', $variant->id)
+                            ->where('status_qc', 'lolos')
+                            ->count();
+
+                        $effectivePhysicalStock = (float) $variant->stok_saat_ini;
+
+                        if ($totalBatches > 0) {
+                            $nonExpiredBatchStock = (float) ProductionBatch::where('product_variant_id', $variant->id)
+                                ->where('status_qc', 'lolos')
+                                ->where('sisa_stok', '>', 0)
+                                ->whereDate('tanggal_kedaluwarsa', '>=', $tanggal)
+                                ->sum('sisa_stok');
+
+                            if ($nonExpiredBatchStock <= 0) {
+                                throw new InsufficientStockException(
+                                    "Batch produksi untuk produk [{$variant->sku}] telah melampaui tanggal kedaluwarsa atau habis."
+                                );
+                            }
+
+                            $effectivePhysicalStock = min($effectivePhysicalStock, $nonExpiredBatchStock);
+                        }
+
+                        $availableStock = $effectivePhysicalStock - $reservedQty;
 
                         if ($availableStock < $jumlah) {
                             $availableDisplay = max(0, $availableStock);
                             throw new InsufficientStockException(
                                 "Stok tersedia produk [{$variant->sku} - {$variant->ukuran_kemasan}] tidak mencukupi. Dibutuhkan: {$jumlah}, tersedia: {$availableDisplay}."
-                            );
-                        }
-
-                        // Check whether there are valid (non-expired) batches for this variant
-                        $hasValidBatch = ProductionBatch::where('product_variant_id', $variant->id)
-                            ->where('status_qc', 'lolos')
-                            ->whereDate('tanggal_kedaluwarsa', '>=', $tanggal)
-                            ->exists();
-
-                        $totalBatches = ProductionBatch::where('product_variant_id', $variant->id)
-                            ->where('status_qc', 'lolos')
-                            ->count();
-
-                        if ($totalBatches > 0 && ! $hasValidBatch) {
-                            throw new InsufficientStockException(
-                                "Batch produksi untuk produk [{$variant->sku}] telah melampaui tanggal kedaluwarsa."
                             );
                         }
 

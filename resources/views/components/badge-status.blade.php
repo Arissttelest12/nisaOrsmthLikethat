@@ -7,6 +7,8 @@
         'aman' => ['bg' => '#EAF3E7', 'text' => '#1e4514', 'border' => '#4E7A3D', 'label' => 'Aman', 'icon' => '✓'],
         'kritis' => ['bg' => '#FDEDEC', 'text' => '#781c13', 'border' => '#B23A2E', 'label' => 'Kritis (Min)', 'icon' => '⚠'],
         'overstock' => ['bg' => '#FEF5E7', 'text' => '#875402', 'border' => '#D99B2B', 'label' => 'Overstock', 'icon' => '▲'],
+        'akan_kedaluwarsa' => ['bg' => '#FEF5E7', 'text' => '#92400E', 'border' => '#F59E0B', 'label' => 'H-30 Kedaluwarsa', 'icon' => '⏳'],
+        'kedaluwarsa' => ['bg' => '#FEF2F2', 'text' => '#991B1B', 'border' => '#EF4444', 'label' => 'Kedaluwarsa', 'icon' => '✕'],
         
         // Status Order
         'baru' => ['bg' => '#EFF6FF', 'text' => '#1E40AF', 'border' => '#3B82F6', 'label' => 'Baru', 'icon' => '●'],

@@ -35,8 +35,11 @@
 
         <div class="row g-3 mt-3 pt-3 border-top">
             <div class="col-sm-6 col-md-3">
-                <span class="text-muted small d-block">Jumlah Dihasilkan:</span>
+                <span class="text-muted small d-block">Jumlah Dihasilkan / Sisa Batch:</span>
                 <strong class="fs-4 text-dark">{{ number_format($batch->jumlah_dihasilkan, 0, ',', '.') }} pcs</strong>
+                @if($batch->status_qc === 'lolos')
+                    <small class="d-block text-muted">Sisa stok batch: <strong>{{ number_format($batch->sisa_stok, 0, ',', '.') }} pcs</strong></small>
+                @endif
             </div>
             <div class="col-sm-6 col-md-3">
                 <span class="text-muted small d-block">Tanggal Pengolahan:</span>

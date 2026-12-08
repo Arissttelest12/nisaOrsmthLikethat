@@ -16,6 +16,7 @@ class StockAlert extends Model
         'tipe_item',
         'raw_material_id',
         'product_variant_id',
+        'production_batch_id',
         'tipe_alert',
         'stok_saat_alert',
         'waktu_alert',
@@ -42,6 +43,11 @@ class StockAlert extends Model
     public function productVariant(): BelongsTo
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function productionBatch(): BelongsTo
+    {
+        return $this->belongsTo(ProductionBatch::class);
     }
 
     public function handler(): BelongsTo

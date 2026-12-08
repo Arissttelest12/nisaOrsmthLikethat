@@ -57,7 +57,7 @@ class ReportService
             ->where('tanggal_order', '>=', $firstDayOfMonth)
             ->count();
 
-        $activeAlerts = StockAlert::with(['rawMaterial', 'productVariant'])
+        $activeAlerts = StockAlert::with(['rawMaterial', 'productVariant', 'productionBatch'])
             ->where('sudah_ditangani', false)
             ->orderBy('waktu_alert', 'desc')
             ->get();

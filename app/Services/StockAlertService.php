@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ProductVariant;
+use App\Models\ProductionBatch;
 use App\Models\RawMaterial;
 use App\Models\StockAlert;
 use Illuminate\Database\Eloquent\Model;
@@ -83,5 +84,85 @@ class StockAlertService
                 ]);
             }
         }
+    }
+
+    /**
+     * Evaluate all QC-passed batches with remaining stock for near-expiry (H-30) and expired alerts.
+     */
+    public function evaluateBatchExpiries(?Carbon $referenceDate = null): int
+    {
+        $today = ($referenceDate ?? Carbon::today())->copy()->startOfDay();
+        $thresholdH30 = $today->copy()->addDays(30);
+        $createdCount = 0;
+
+        // Resolve any open expiry alerts for batches that no longer have remaining stock or are not lolos
+        StockAlert::whereIn('tipe_alert', ['akan_kedaluwarsa', 'kedaluwarsa'])
+            ->where('sudah_ditangani', false)
+            ->where(function ($q) {
+                $q->whereDoesntHave('productionBatch')
+                    ->orWhereHas('productionBatch', function ($bq) {
+                        $bq->where('status_qc', '!=', 'lolos')
+                            ->orWhere('sisa_stok', '<=', 0);
+                    });
+            })
+            ->update([
+                'sudah_ditangani' => true,
+                'waktu_ditangani' => Carbon::now(),
+            ]);
+
+        $batches = ProductionBatch::where('status_qc', 'lolos')
+            ->where('sisa_stok', '>', 0)
+            ->get();
+
+        foreach ($batches as $batch) {
+            $expDate = Carbon::parse($batch->tanggal_kedaluwarsa)->startOfDay();
+
+            $targetAlert = null;
+            if ($expDate->lt($today)) {
+                $targetAlert = 'kedaluwarsa';
+            } elseif ($expDate->lte($thresholdH30)) {
+                $targetAlert = 'akan_kedaluwarsa';
+            }
+
+            $openAlerts = StockAlert::where('production_batch_id', $batch->id)
+                ->whereIn('tipe_alert', ['akan_kedaluwarsa', 'kedaluwarsa'])
+                ->where('sudah_ditangani', false)
+                ->get();
+
+            if ($targetAlert === null) {
+                foreach ($openAlerts as $alert) {
+                    $alert->update([
+                        'sudah_ditangani' => true,
+                        'waktu_ditangani' => Carbon::now(),
+                    ]);
+                }
+                continue;
+            }
+
+            $alreadyActive = $openAlerts->contains('tipe_alert', $targetAlert);
+
+            if (! $alreadyActive) {
+                foreach ($openAlerts as $alert) {
+                    $alert->update([
+                        'sudah_ditangani' => true,
+                        'waktu_ditangani' => Carbon::now(),
+                    ]);
+                }
+
+                StockAlert::create([
+                    'tipe_item' => 'produk_jadi',
+                    'raw_material_id' => null,
+                    'product_variant_id' => $batch->product_variant_id,
+                    'production_batch_id' => $batch->id,
+                    'tipe_alert' => $targetAlert,
+                    'stok_saat_alert' => $batch->sisa_stok,
+                    'waktu_alert' => Carbon::now(),
+                    'sudah_ditangani' => false,
+                ]);
+                $createdCount++;
+            }
+        }
+
+        return $createdCount;
     }
 }

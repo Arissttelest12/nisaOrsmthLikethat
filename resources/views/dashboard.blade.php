@@ -31,17 +31,34 @@
             <p class="small text-muted mb-3">Item berikut berada di luar ambang batas aman (kritis / mendekati batas maksimum). Segera tindaklanjuti pengadaan atau evaluasi jadwal produksi.</p>
             <div class="row g-2">
                 @foreach($metrics['active_alerts'] as $alert)
+                    @php
+                        $badgeStatus = match($alert->tipe_alert) {
+                            'stok_minimum' => 'kritis',
+                            'stok_maksimum' => 'overstock',
+                            default => $alert->tipe_alert,
+                        };
+                        $itemName = $alert->tipe_item === 'bahan_baku'
+                            ? ($alert->rawMaterial->nama_bahan ?? '-')
+                            : ($alert->productVariant->sku ?? '-');
+                    @endphp
                     <div class="col-md-6 col-lg-4">
                         <div class="p-2 bg-white rounded border d-flex justify-content-between align-items-center">
                             <div>
                                 <span class="fw-bold text-dark d-block">
-                                    {{ $alert->tipe_item === 'bahan_baku' ? $alert->rawMaterial->nama_bahan : $alert->productVariant->sku }}
+                                    {{ $itemName }}
+                                    @if($alert->productionBatch)
+                                        <small class="text-muted fw-normal">({{ $alert->productionBatch->kode_batch }})</small>
+                                    @endif
                                 </span>
                                 <small class="text-muted">
-                                    Stok saat alert: <strong>{{ number_format($alert->stok_saat_alert, 2) }}</strong>
+                                    @if(in_array($alert->tipe_alert, ['akan_kedaluwarsa', 'kedaluwarsa']) && $alert->productionBatch)
+                                        Exp: <strong>{{ \Carbon\Carbon::parse($alert->productionBatch->tanggal_kedaluwarsa)->format('d M Y') }}</strong> | Sisa: {{ number_format($alert->stok_saat_alert, 0) }} pcs
+                                    @else
+                                        Stok saat alert: <strong>{{ number_format($alert->stok_saat_alert, 2) }}</strong>
+                                    @endif
                                 </small>
                             </div>
-                            <x-badge-status :status="$alert->tipe_alert === 'stok_minimum' ? 'kritis' : 'overstock'" />
+                            <x-badge-status :status="$badgeStatus" />
                         </div>
                     </div>
                 @endforeach
@@ -268,50 +285,46 @@
     <!-- Chart.js Initialization -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            fetch('/api/reports/sales-summary?days=30')
-                .then(res => res.json())
-                .then(res => {
-                    const salesData = res.data || [];
-                    const labels = salesData.map(d => d.tanggal_order);
-                    const totals = salesData.map(d => parseFloat(d.total_penjualan));
+            const chartData = @json($salesChartData);
+            const labels = (chartData.labels && chartData.labels.length) ? chartData.labels : ['{{ now()->translatedFormat("d M Y") }}'];
+            const totals = (chartData.totals && chartData.totals.length) ? chartData.totals : [0];
 
-                    const ctx = document.getElementById('salesChart').getContext('2d');
-                    new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: labels.length ? labels : ['Hari Ini'],
-                            datasets: [{
-                                label: 'Total Penjualan (Rp)',
-                                data: totals.length ? totals : [0],
-                                borderColor: '#B5502E',
-                                backgroundColor: 'rgba(181, 80, 46, 0.1)',
-                                fill: true,
-                                tension: 0.3,
-                                pointBackgroundColor: '#7A3418',
-                                pointRadius: 4,
-                                borderWidth: 2
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: {
-                                legend: { display: false }
-                            },
-                            scales: {
-                                y: {
-                                    beginAtZero: true,
-                                    ticks: {
-                                        callback: function(val) {
-                                            return 'Rp ' + val.toLocaleString('id-ID');
-                                        }
-                                    }
+            const ctx = document.getElementById('salesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Penjualan (Rp)',
+                        data: totals,
+                        borderColor: '#B5502E',
+                        backgroundColor: 'rgba(181, 80, 46, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#7A3418',
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(val) {
+                                    return 'Rp ' + val.toLocaleString('id-ID');
                                 }
                             }
                         }
-                    });
-                })
-                .catch(err => console.error("Error fetching sales data:", err));
+                    }
+                }
+            });
         });
     </script>
 </x-app-layout>
