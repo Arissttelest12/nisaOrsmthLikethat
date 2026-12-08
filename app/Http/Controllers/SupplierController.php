@@ -51,6 +51,11 @@ class SupplierController extends Controller
     {
         Gate::authorize('delete', $supplier);
 
+        if ($supplier->rawMaterialMovements()->exists()) {
+            return redirect()->route('suppliers.index')
+                ->with('error', "Pemasok [{$supplier->nama_pemasok}] tidak dapat dihapus karena sudah tercatat pada mutasi bahan baku.");
+        }
+
         $supplier->delete();
 
         return redirect()->route('suppliers.index')

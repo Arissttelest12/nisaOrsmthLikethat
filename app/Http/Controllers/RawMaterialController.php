@@ -66,6 +66,11 @@ class RawMaterialController extends Controller
     {
         Gate::authorize('delete', $rawMaterial);
 
+        if ($rawMaterial->movements()->exists() || $rawMaterial->batchMaterials()->exists()) {
+            return redirect()->route('raw-materials.index')
+                ->with('error', "Bahan baku [{$rawMaterial->nama_bahan}] tidak dapat dihapus karena sudah digunakan dalam mutasi stok atau batch produksi.");
+        }
+
         $rawMaterial->delete();
 
         return redirect()->route('raw-materials.index')

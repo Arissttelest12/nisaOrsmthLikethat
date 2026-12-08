@@ -18,8 +18,11 @@ class CustomerController extends Controller
         $query = Customer::query();
 
         if ($request->filled('q')) {
-            $query->where('nama_pelanggan', 'like', '%' . $request->q . '%')
-                  ->orWhere('kontak', 'like', '%' . $request->q . '%');
+            $search = $request->q;
+            $query->where(function ($sub) use ($search) {
+                $sub->where('nama_pelanggan', 'like', "%{$search}%")
+                    ->orWhere('kontak', 'like', "%{$search}%");
+            });
         }
 
         if ($request->filled('tipe')) {
@@ -54,6 +57,11 @@ class CustomerController extends Controller
     public function destroy(Customer $customer): RedirectResponse
     {
         Gate::authorize('delete', $customer);
+
+        if ($customer->orders()->exists()) {
+            return redirect()->route('customers.index')
+                ->with('error', "Pelanggan [{$customer->nama_pelanggan}] tidak dapat dihapus karena sudah memiliki riwayat pesanan.");
+        }
 
         $customer->delete();
 

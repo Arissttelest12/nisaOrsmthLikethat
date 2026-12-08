@@ -10,6 +10,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\StockAlertController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/{product}', [ProductController::class, 'destroy'])->name('destroy');
         Route::post('/variants', [ProductController::class, 'storeVariant'])->name('store-variant');
         Route::put('/variants/{variant}', [ProductController::class, 'updateVariant'])->name('update-variant');
+        Route::delete('/variants/{variant}', [ProductController::class, 'destroyVariant'])->name('destroy-variant');
         Route::get('/variants/{variant}/history', [ProductController::class, 'variantHistory'])->name('variant-history');
     });
 
@@ -100,7 +102,10 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('/{user}/reset-password', [UserController::class, 'resetPassword'])->name('reset-password');
     });
 
-    // 8. Data Analyst API Endpoints
+    // 9. Peringatan Stok (Stock Alerts)
+    Route::patch('/stock-alerts/{stockAlert}/resolve', [StockAlertController::class, 'resolve'])->name('stock-alerts.resolve');
+
+    // 10. Data Analyst API Endpoints
     Route::prefix('api/reports')->group(function () {
         Route::get('/stock-status', [ReportController::class, 'apiStockStatus']);
         Route::get('/sales-summary', [ReportController::class, 'apiSalesSummary']);

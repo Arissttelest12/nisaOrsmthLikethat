@@ -56,6 +56,11 @@ class ProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
+        if ($product->variants()->exists()) {
+            return redirect()->route('products.index')
+                ->with('error', "Produk [{$product->nama_produk}] tidak dapat dihapus karena masih memiliki varian kemasan. Hapus varian terlebih dahulu.");
+        }
+
         $product->delete();
 
         return redirect()->route('products.index')
@@ -80,6 +85,21 @@ class ProductController extends Controller
 
         return redirect()->route('products.index')
             ->with('success', "Varian [{$variant->sku}] berhasil diperbarui.");
+    }
+
+    public function destroyVariant(ProductVariant $variant): RedirectResponse
+    {
+        Gate::authorize('delete', $variant);
+
+        if ($variant->productionBatches()->exists() || $variant->orderItems()->exists() || $variant->movements()->exists()) {
+            return redirect()->route('products.index')
+                ->with('error', "Varian [{$variant->sku}] tidak dapat dihapus karena sudah dipakai dalam produksi, pesanan, atau mutasi stok.");
+        }
+
+        $variant->delete();
+
+        return redirect()->route('products.index')
+            ->with('success', "Varian [{$variant->sku}] berhasil dihapus.");
     }
 
     public function variantHistory(ProductVariant $variant): View

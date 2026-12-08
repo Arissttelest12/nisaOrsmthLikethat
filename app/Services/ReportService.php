@@ -81,12 +81,24 @@ class ReportService
             ->take(5)
             ->get();
 
+        $pendingOrders = Order::whereDoesntHave('shipment')
+            ->whereIn('status_order', ['baru', 'diverifikasi', 'diproses'])
+            ->with(['customer', 'items'])
+            ->orderBy('tanggal_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->take(5)
+            ->get();
+
         return [
             'total_sales_month' => $totalSalesMonth,
             'total_orders_month' => $totalOrdersMonth,
             'count_raw_materials' => RawMaterial::count(),
             'count_product_variants' => ProductVariant::count(),
             'active_alerts' => $activeAlerts,
+            'pending_orders' => $pendingOrders,
+            'pending_orders_count' => Order::whereDoesntHave('shipment')
+                ->whereIn('status_order', ['baru', 'diverifikasi', 'diproses'])
+                ->count(),
             'top_products' => $topProducts,
             'recent_raw_movements' => $recentRawMovements,
             'recent_prod_movements' => $recentProdMovements,

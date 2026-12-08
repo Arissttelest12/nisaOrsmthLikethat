@@ -28,15 +28,26 @@ class StockStatusExport implements FromCollection, WithHeadings, ShouldAutoSize,
 
         $products = DB::table('v_status_stok_produk')
             ->select(
-                DB::raw("'Produk Jadi' as kategori"),
-                DB::raw("CONCAT(nama_produk, ' (', sku, ' - ', ukuran_kemasan, ')') as nama_item"),
-                DB::raw("'kemasan' as satuan"),
+                'nama_produk',
+                'sku',
+                'ukuran_kemasan',
                 'stok_saat_ini',
                 'stok_minimum',
                 'stok_maksimum',
                 'status_stok'
             )
-            ->get();
+            ->get()
+            ->map(function ($row) {
+                return (object) [
+                    'kategori' => 'Produk Jadi',
+                    'nama_item' => "{$row->nama_produk} ({$row->sku} - {$row->ukuran_kemasan})",
+                    'satuan' => 'kemasan',
+                    'stok_saat_ini' => $row->stok_saat_ini,
+                    'stok_minimum' => $row->stok_minimum,
+                    'stok_maksimum' => $row->stok_maksimum,
+                    'status_stok' => $row->status_stok,
+                ];
+            });
 
         return $rawMaterials->concat($products);
     }
