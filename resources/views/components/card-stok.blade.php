@@ -8,34 +8,34 @@
     $percent = $max > 0 ? min(100, round(($current / $max) * 100)) : 50;
 
     $barColor = match($item->status_stok) {
-        'kritis' => '#B23A2E',
-        'overstock' => '#D99B2B',
-        default => '#4E7A3D'
+        'kritis' => '#991B1B',
+        'overstock' => '#B45309',
+        default => '#166534'
     };
 @endphp
 
 <div class="card card-siabon h-100 p-3">
-    <div class="d-flex justify-content-between align-items-start mb-2">
-        <div>
-            <h6 class="text-muted text-uppercase mb-1" style="font-size: 0.75rem; letter-spacing: 0.5px; font-weight: 600;">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div class="min-w-0">
+            <div class="text-muted text-uppercase mb-1" style="font-size: 0.7rem; letter-spacing: 0.05em; font-weight: 700;">
                 {{ $item instanceof \App\Models\RawMaterial ? 'Bahan Baku' : 'Produk Varian' }}
-            </h6>
-            <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.05rem;">{{ $displayTitle }}</h5>
+            </div>
+            <h5 class="fw-bold mb-0 text-dark fs-6 text-truncate">{{ $displayTitle }}</h5>
         </div>
         <x-badge-status :status="$item->status_stok" />
     </div>
 
     <div class="my-3">
         <div class="d-flex align-items-baseline gap-2">
-            <span class="fs-2 fw-bold" style="color: #2C2523; font-family: 'Fraunces', serif;">
+            <span class="fs-3 fw-bold text-dark tabular-nums">
                 {{ number_format($current, 2, ',', '.') }}
             </span>
-            <span class="text-muted fw-semibold">{{ $unit }}</span>
+            <span class="text-muted fw-semibold small">{{ $unit }}</span>
         </div>
     </div>
 
     <div class="mt-auto">
-        <div class="d-flex justify-content-between text-muted small mb-1" style="font-size: 0.75rem;">
+        <div class="d-flex justify-content-between text-muted small mb-1 tabular-nums" style="font-size: 0.75rem;">
             <span>Min: <strong>{{ number_format($min, 0, ',', '.') }}</strong></span>
             <span>Maks: <strong>{{ number_format($max, 0, ',', '.') }}</strong></span>
         </div>

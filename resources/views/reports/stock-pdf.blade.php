@@ -11,41 +11,41 @@
             margin: 20px;
         }
         .header {
-            border-bottom: 2px solid #B5502E;
+            border-bottom: 2px solid #9A3412;
             padding-bottom: 8px;
             margin-bottom: 15px;
         }
         .title {
-            color: #7A3418;
+            color: #9A3412;
             font-size: 16px;
             font-weight: bold;
             margin: 0;
         }
         .sub {
             font-size: 10px;
-            color: #555;
+            color: #475569;
             margin: 2px 0;
         }
         .report-title {
             text-align: center;
             font-size: 14px;
             font-weight: bold;
-            color: #B5502E;
+            color: #0F172A;
             margin: 15px 0 5px 0;
             text-transform: uppercase;
         }
         .date-sub {
             text-align: center;
             font-size: 10px;
-            color: #666;
+            color: #475569;
             margin-bottom: 15px;
         }
         h3 {
             font-size: 12px;
-            color: #7A3418;
+            color: #9A3412;
             margin-top: 15px;
             margin-bottom: 6px;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #E2E8F0;
             padding-bottom: 3px;
         }
         table {

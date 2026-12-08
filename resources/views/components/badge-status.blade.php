@@ -3,37 +3,33 @@
 @php
     $statusLower = strtolower(trim((string) $status));
     $config = match($statusLower) {
-        // Status Stok
-        'aman' => ['bg' => '#EAF3E7', 'text' => '#1e4514', 'border' => '#4E7A3D', 'label' => 'Aman', 'icon' => '✓'],
-        'kritis' => ['bg' => '#FDEDEC', 'text' => '#781c13', 'border' => '#B23A2E', 'label' => 'Kritis (Min)', 'icon' => '⚠'],
-        'overstock' => ['bg' => '#FEF5E7', 'text' => '#875402', 'border' => '#D99B2B', 'label' => 'Overstock', 'icon' => '▲'],
-        'akan_kedaluwarsa' => ['bg' => '#FEF5E7', 'text' => '#92400E', 'border' => '#F59E0B', 'label' => 'H-30 Kedaluwarsa', 'icon' => '⏳'],
-        'kedaluwarsa' => ['bg' => '#FEF2F2', 'text' => '#991B1B', 'border' => '#EF4444', 'label' => 'Kedaluwarsa', 'icon' => '✕'],
-        
-        // Status Order
-        'baru' => ['bg' => '#EFF6FF', 'text' => '#1E40AF', 'border' => '#3B82F6', 'label' => 'Baru', 'icon' => '●'],
-        'diverifikasi' => ['bg' => '#F5F3FF', 'text' => '#5B21B6', 'border' => '#8B5CF6', 'label' => 'Diverifikasi', 'icon' => '✓'],
-        'diproses' => ['bg' => '#FFFBEB', 'text' => '#92400E', 'border' => '#F59E0B', 'label' => 'Diproses', 'icon' => '⚙'],
-        'dikirim' => ['bg' => '#E0F2FE', 'text' => '#075985', 'border' => '#0284C7', 'label' => 'Dikirim', 'icon' => '🚚'],
-        'selesai' => ['bg' => '#ECFDF5', 'text' => '#065F46', 'border' => '#10B981', 'label' => 'Selesai', 'icon' => '★'],
-        'dibatalkan' => ['bg' => '#F3F4F6', 'text' => '#4B5563', 'border' => '#9CA3AF', 'label' => 'Dibatalkan', 'icon' => '✕'],
+        'aman' => ['bg' => '#DCFCE7', 'text' => '#166534', 'border' => '#86EFAC', 'label' => 'Aman', 'icon' => 'bi-check-circle'],
+        'kritis' => ['bg' => '#FEE2E2', 'text' => '#991B1B', 'border' => '#FCA5A5', 'label' => 'Kritis', 'icon' => 'bi-exclamation-triangle'],
+        'overstock' => ['bg' => '#FEF3C7', 'text' => '#92400E', 'border' => '#FCD34D', 'label' => 'Overstock', 'icon' => 'bi-arrow-up-circle'],
+        'akan_kedaluwarsa' => ['bg' => '#FEF3C7', 'text' => '#92400E', 'border' => '#FCD34D', 'label' => 'H-30 Kedaluwarsa', 'icon' => 'bi-hourglass-split'],
+        'kedaluwarsa' => ['bg' => '#FEE2E2', 'text' => '#991B1B', 'border' => '#FCA5A5', 'label' => 'Kedaluwarsa', 'icon' => 'bi-x-octagon'],
 
-        // Status QC
-        'lolos' => ['bg' => '#ECFDF5', 'text' => '#065F46', 'border' => '#10B981', 'label' => 'Lolos QC', 'icon' => '✓'],
-        'ditolak' => ['bg' => '#FEF2F2', 'text' => '#991B1B', 'border' => '#EF4444', 'label' => 'Ditolak QC', 'icon' => '✕'],
-        'menunggu' => ['bg' => '#FFFBEB', 'text' => '#92400E', 'border' => '#F59E0B', 'label' => 'Menunggu QC', 'icon' => '⏳'],
+        'baru' => ['bg' => '#DBEAFE', 'text' => '#1E40AF', 'border' => '#93C5FD', 'label' => 'Baru', 'icon' => 'bi-circle-fill'],
+        'diverifikasi' => ['bg' => '#EDE9FE', 'text' => '#5B21B6', 'border' => '#C4B5FD', 'label' => 'Diverifikasi', 'icon' => 'bi-check2-circle'],
+        'diproses' => ['bg' => '#FEF3C7', 'text' => '#92400E', 'border' => '#FCD34D', 'label' => 'Diproses', 'icon' => 'bi-gear'],
+        'dikirim' => ['bg' => '#E0F2FE', 'text' => '#075985', 'border' => '#7DD3FC', 'label' => 'Dikirim', 'icon' => 'bi-truck'],
+        'selesai' => ['bg' => '#DCFCE7', 'text' => '#166534', 'border' => '#86EFAC', 'label' => 'Selesai', 'icon' => 'bi-check-all'],
+        'dibatalkan' => ['bg' => '#F1F5F9', 'text' => '#475569', 'border' => '#CBD5E1', 'label' => 'Dibatalkan', 'icon' => 'bi-x-circle'],
 
-        // Status Pengiriman
-        'dijadwalkan' => ['bg' => '#F3F4F6', 'text' => '#374151', 'border' => '#9CA3AF', 'label' => 'Dijadwalkan', 'icon' => '📅'],
-        'diterima' => ['bg' => '#ECFDF5', 'text' => '#065F46', 'border' => '#10B981', 'label' => 'Diterima', 'icon' => '✓'],
-        'gagal' => ['bg' => '#FEF2F2', 'text' => '#991B1B', 'border' => '#EF4444', 'label' => 'Gagal', 'icon' => '✕'],
+        'lolos' => ['bg' => '#DCFCE7', 'text' => '#166534', 'border' => '#86EFAC', 'label' => 'Lolos QC', 'icon' => 'bi-check-circle'],
+        'ditolak' => ['bg' => '#FEE2E2', 'text' => '#991B1B', 'border' => '#FCA5A5', 'label' => 'Ditolak QC', 'icon' => 'bi-x-circle'],
+        'menunggu' => ['bg' => '#FEF3C7', 'text' => '#92400E', 'border' => '#FCD34D', 'label' => 'Menunggu QC', 'icon' => 'bi-clock'],
 
-        default => ['bg' => '#F3F4F6', 'text' => '#374151', 'border' => '#D1D5DB', 'label' => ucfirst($status), 'icon' => '•']
+        'dijadwalkan' => ['bg' => '#F1F5F9', 'text' => '#334155', 'border' => '#CBD5E1', 'label' => 'Dijadwalkan', 'icon' => 'bi-calendar-event'],
+        'diterima' => ['bg' => '#DCFCE7', 'text' => '#166534', 'border' => '#86EFAC', 'label' => 'Diterima', 'icon' => 'bi-check-circle'],
+        'gagal' => ['bg' => '#FEE2E2', 'text' => '#991B1B', 'border' => '#FCA5A5', 'label' => 'Gagal', 'icon' => 'bi-x-circle'],
+
+        default => ['bg' => '#F1F5F9', 'text' => '#334155', 'border' => '#CBD5E1', 'label' => ucfirst($status), 'icon' => 'bi-dot']
     };
 @endphp
 
-<span class="badge d-inline-flex align-items-center gap-1 px-2.5 py-1.5" 
-      style="background-color: {{ $config['bg'] }}; color: {{ $config['text'] }}; border: 1px solid {{ $config['border'] }}; font-weight: 600; font-size: 0.8rem; border-radius: 6px;">
-    <span>{{ $config['icon'] }}</span>
+<span class="badge d-inline-flex align-items-center gap-1 px-2 py-1"
+      style="background-color: {{ $config['bg'] }}; color: {{ $config['text'] }}; border: 1px solid {{ $config['border'] }}; font-weight: 600; font-size: 0.75rem; border-radius: 6px;">
+    <i class="bi {{ $config['icon'] }}"></i>
     <span>{{ $config['label'] }}</span>
 </span>

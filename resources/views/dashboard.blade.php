@@ -1,34 +1,38 @@
 <x-app-layout>
-    <x-slot name="title">Dashboard Eksekutif & Operasional</x-slot>
+    <x-slot name="title">Dashboard Operasional</x-slot>
 
     <!-- Page Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h2 class="brand-font fw-bold mb-1" style="color: #7A3418;">Dashboard Operasional SiAbon</h2>
-            <p class="text-muted mb-0">Ringkasan inventaris pabrik, tren distribusi, dan pengawasan mutu produk.</p>
+            <h2 class="h4 fw-bold mb-1 text-dark">Dashboard Operasional SiAbon</h2>
+            <p class="text-muted small mb-0">Ringkasan peringatan stok, antrean pengiriman, dan performa penjualan.</p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
             @can('create', \App\Models\ProductionBatch::class)
-                <a href="{{ route('production.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-1 shadow-sm">
-                    <span>+ Buat Batch Produksi</span>
+                <a href="{{ route('production.create') }}" class="btn btn-primary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Buat Batch Produksi</span>
                 </a>
             @endcan
             @can('create', \App\Models\Order::class)
-                <a href="{{ route('orders.create') }}" class="btn btn-outline-primary d-inline-flex align-items-center gap-1 shadow-sm">
-                    <span>+ Buat Pesanan Baru</span>
+                <a href="{{ route('orders.create') }}" class="btn btn-outline-secondary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-plus-lg"></i>
+                    <span>Buat Pesanan</span>
                 </a>
             @endcan
         </div>
     </div>
 
-    <!-- Active Stock Alerts Banner (if any) -->
+    <!-- 1. Peringatan Aktif -->
     @if($metrics['active_alerts']->isNotEmpty())
-        <div class="alert alert-warning border-start border-4 border-warning mb-4 shadow-sm" role="alert">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <span class="fs-5">⚠</span>
-                <h5 class="fw-bold mb-0 text-dark">Peringatan Level Stok Aktif ({{ $metrics['active_alerts']->count() }})</h5>
+        <div class="card card-siabon border-start border-4 border-danger p-3 mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-5"></i>
+                    <h5 class="fw-bold mb-0 text-dark fs-6">Peringatan Stok &amp; Kedaluwarsa Aktif ({{ $metrics['active_alerts']->count() }})</h5>
+                </div>
+                <small class="text-muted">Segera tindaklanjuti item di bawah ini</small>
             </div>
-            <p class="small text-muted mb-3">Item berikut berada di luar ambang batas aman (kritis / mendekati batas maksimum). Segera tindaklanjuti pengadaan atau evaluasi jadwal produksi.</p>
             <div class="row g-2">
                 @foreach($metrics['active_alerts'] as $alert)
                     @php
@@ -41,24 +45,35 @@
                             ? ($alert->rawMaterial->nama_bahan ?? '-')
                             : ($alert->productVariant->sku ?? '-');
                     @endphp
-                    <div class="col-md-6 col-lg-4">
-                        <div class="p-2 bg-white rounded border d-flex justify-content-between align-items-center">
-                            <div>
-                                <span class="fw-bold text-dark d-block">
-                                    {{ $itemName }}
-                                    @if($alert->productionBatch)
-                                        <small class="text-muted fw-normal">({{ $alert->productionBatch->kode_batch }})</small>
-                                    @endif
-                                </span>
-                                <small class="text-muted">
-                                    @if(in_array($alert->tipe_alert, ['akan_kedaluwarsa', 'kedaluwarsa']) && $alert->productionBatch)
-                                        Exp: <strong>{{ \Carbon\Carbon::parse($alert->productionBatch->tanggal_kedaluwarsa)->format('d M Y') }}</strong> | Sisa: {{ number_format($alert->stok_saat_alert, 0) }} pcs
-                                    @else
-                                        Stok saat alert: <strong>{{ number_format($alert->stok_saat_alert, 2) }}</strong>
-                                    @endif
-                                </small>
+                    <div class="col-md-6 col-xl-4">
+                        <div class="p-3 bg-light rounded border h-100 d-flex flex-column justify-content-between gap-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div class="min-w-0">
+                                    <div class="fw-bold text-dark text-truncate">
+                                        {{ $itemName }}
+                                        @if($alert->productionBatch)
+                                            <span class="text-muted fw-normal small">({{ $alert->productionBatch->kode_batch }})</span>
+                                        @endif
+                                    </div>
+                                    <small class="text-muted tabular-nums">
+                                        @if(in_array($alert->tipe_alert, ['akan_kedaluwarsa', 'kedaluwarsa'], true) && $alert->productionBatch)
+                                            Kedaluwarsa: {{ \Carbon\Carbon::parse($alert->productionBatch->tanggal_kedaluwarsa)->translatedFormat('d M Y') }} · Sisa {{ number_format($alert->stok_saat_alert, 0, ',', '.') }} pcs
+                                        @else
+                                            Stok saat alert: <strong>{{ number_format($alert->stok_saat_alert, 2, ',', '.') }}</strong>
+                                        @endif
+                                    </small>
+                                </div>
+                                <x-badge-status :status="$badgeStatus" />
                             </div>
-                            <x-badge-status :status="$badgeStatus" />
+                            @can('resolve', $alert)
+                                <form method="POST" action="{{ route('stock-alerts.resolve', $alert) }}" class="mt-1">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary w-100" data-keep-label="true">
+                                        <i class="bi bi-check2 me-1"></i>Tandai Ditangani
+                                    </button>
+                                </form>
+                            @endcan
                         </div>
                     </div>
                 @endforeach
@@ -66,85 +81,112 @@
         </div>
     @endif
 
-    <!-- Key Metrics Cards -->
+    <!-- 2. Pesanan Perlu Dikirim -->
+    <div class="card card-siabon p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-truck text-dark"></i>
+                <h5 class="fw-bold mb-0 text-dark fs-6">Pesanan Perlu Dikirim ({{ $metrics['pending_orders_count'] }})</h5>
+            </div>
+            <a href="{{ route('shipments.index') }}" class="btn btn-sm btn-link text-decoration-none fw-semibold">
+                Kelola Pengiriman <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if($metrics['pending_orders']->isNotEmpty())
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Kode Order</th>
+                            <th>Pelanggan</th>
+                            <th>Tanggal</th>
+                            <th class="text-end">Total Nilai</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($metrics['pending_orders'] as $po)
+                            <tr>
+                                <td class="font-monospace fw-semibold">{{ $po->kode_order }}</td>
+                                <td>{{ $po->customer->nama_pelanggan }}</td>
+                                <td class="text-muted small">{{ \Carbon\Carbon::parse($po->tanggal_order)->translatedFormat('d M Y') }}</td>
+                                <td class="text-end fw-semibold text-rupiah">Rp {{ number_format($po->total_harga, 0, ',', '.') }}</td>
+                                <td class="text-center"><x-badge-status :status="$po->status_order" /></td>
+                                <td class="text-end">
+                                    @can('create', \App\Models\Shipment::class)
+                                        <a href="{{ route('shipments.create', $po) }}" class="btn btn-sm btn-outline-secondary">
+                                            <i class="bi bi-file-earmark-plus me-1"></i>Terbitkan SJ
+                                        </a>
+                                    @else
+                                        <a href="{{ route('orders.show', $po) }}" class="btn btn-sm btn-outline-secondary">Rincian</a>
+                                    @endcan
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @else
+            <p class="text-muted small mb-0">Seluruh pesanan aktif telah diterbitkan surat jalannya.</p>
+        @endif
+    </div>
+
+    <!-- 3. Penjualan dan Grafik -->
     <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <div class="card card-siabon p-3">
-                <div class="d-flex justify-content-between">
+        <div class="col-md-4">
+            <div class="card card-siabon p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
-                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Penjualan Bulan Ini</span>
-                        <h3 class="fw-bold my-1 text-dark">Rp {{ number_format($metrics['total_sales_month'], 0, ',', '.') }}</h3>
-                        <small class="text-success fw-medium">{{ $metrics['total_orders_month'] }} transaksi pesanan</small>
+                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">Penjualan Bulan Ini</span>
+                        <div class="fs-4 fw-bold my-1 text-dark text-rupiah">Rp {{ number_format($metrics['total_sales_month'], 0, ',', '.') }}</div>
+                        <small class="text-muted tabular-nums">{{ $metrics['total_orders_month'] }} transaksi pesanan</small>
                     </div>
-                    <div class="p-3 bg-light rounded-circle text-primary align-self-start">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .485.621l-1.5 6A.5.5 0 0 1 13 10H4a.5.5 0 0 1-.485-.379L1.61 3H.5a.5.5 0 0 1-.5-.5zM3.14 5l1.25 5h8.22l1.25-5H3.14zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-                        </svg>
-                    </div>
+                    <span class="p-2 bg-light rounded border text-dark">
+                        <i class="bi bi-cart-check fs-5"></i>
+                    </span>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="card card-siabon p-3">
-                <div class="d-flex justify-content-between">
+        <div class="col-md-4">
+            <div class="card card-siabon p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
-                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Bahan Baku Aktif</span>
-                        <h3 class="fw-bold my-1 text-dark">{{ $metrics['count_raw_materials'] }} <span class="fs-6 text-muted fw-normal">Item</span></h3>
-                        <small class="text-muted">Tercatat di persediaan</small>
+                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">Bahan Baku Aktif</span>
+                        <div class="fs-4 fw-bold my-1 text-dark tabular-nums">{{ $metrics['count_raw_materials'] }} <span class="fs-6 text-muted fw-normal">Item</span></div>
+                        <small class="text-muted">Tercatat di gudang bahan baku</small>
                     </div>
-                    <div class="p-3 bg-light rounded-circle text-warning align-self-start">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5 8.186 1.113zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923l6.5 2.6z"/>
-                        </svg>
-                    </div>
+                    <span class="p-2 bg-light rounded border text-dark">
+                        <i class="bi bi-boxes fs-5"></i>
+                    </span>
                 </div>
             </div>
         </div>
 
-        <div class="col-sm-6 col-xl-3">
-            <div class="card card-siabon p-3">
-                <div class="d-flex justify-content-between">
+        <div class="col-md-4">
+            <div class="card card-siabon p-3 h-100">
+                <div class="d-flex justify-content-between align-items-start gap-2">
                     <div>
-                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Varian Produk Abon</span>
-                        <h3 class="fw-bold my-1 text-dark">{{ $metrics['count_product_variants'] }} <span class="fs-6 text-muted fw-normal">SKU</span></h3>
-                        <small class="text-muted">Siap didistribusikan</small>
+                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.72rem;">Varian Produk</span>
+                        <div class="fs-4 fw-bold my-1 text-dark tabular-nums">{{ $metrics['count_product_variants'] }} <span class="fs-6 text-muted fw-normal">SKU</span></div>
+                        <small class="text-muted">Varian kemasan abon &amp; gepuk</small>
                     </div>
-                    <div class="p-3 bg-light rounded-circle text-info align-self-start">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2zm2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H4z"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="card card-siabon p-3">
-                <div class="d-flex justify-content-between">
-                    <div>
-                        <span class="text-muted text-uppercase fw-semibold" style="font-size: 0.75rem;">Status Sistem Logistik</span>
-                        <h3 class="fw-bold my-1 text-success">Aktif</h3>
-                        <small class="text-muted">Strict & Ledger mode ON</small>
-                    </div>
-                    <div class="p-3 bg-light rounded-circle text-success align-self-start">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425a.247.247 0 0 1 .02-.022Z"/>
-                        </svg>
-                    </div>
+                    <span class="p-2 bg-light rounded border text-dark">
+                        <i class="bi bi-tags fs-5"></i>
+                    </span>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Charts & Analytics Row -->
     <div class="row g-4 mb-4">
-        <!-- Sales & Distribution Chart -->
         <div class="col-lg-8">
             <div class="card card-siabon h-100 p-3">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="fw-bold mb-0 text-dark">Tren Penjualan Harian (30 Hari Terakhir)</h5>
-                    <span class="badge bg-light text-muted border">Data Real-time</span>
+                    <h5 class="fw-bold mb-0 text-dark fs-6">Tren Penjualan Harian (30 Hari Terakhir)</h5>
+                    <span class="badge text-bg-light border text-secondary">Data Operasional</span>
                 </div>
                 <div style="height: 280px;">
                     <canvas id="salesChart"></canvas>
@@ -152,21 +194,20 @@
             </div>
         </div>
 
-        <!-- Top Selling Products -->
         <div class="col-lg-4">
             <div class="card card-siabon h-100 p-3">
-                <h5 class="fw-bold mb-3 text-dark">Produk Terlaris</h5>
+                <h5 class="fw-bold mb-3 text-dark fs-6">Produk Terlaris</h5>
                 @if($metrics['top_products']->isNotEmpty())
                     <div class="list-group list-group-flush">
                         @foreach($metrics['top_products'] as $top)
-                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center border-bottom">
-                                <div>
-                                    <span class="fw-bold text-dark d-block">{{ $top->productVariant->sku }}</span>
-                                    <small class="text-muted">{{ $top->productVariant->product->nama_produk }} ({{ $top->productVariant->ukuran_kemasan }})</small>
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center gap-2 border-bottom">
+                                <div class="min-w-0">
+                                    <span class="fw-bold text-dark d-block font-monospace small">{{ $top->productVariant->sku }}</span>
+                                    <small class="text-muted d-block text-truncate">{{ $top->productVariant->product->nama_produk }} ({{ $top->productVariant->ukuran_kemasan }})</small>
                                 </div>
-                                <div class="text-end">
-                                    <span class="badge bg-primary rounded-pill">{{ $top->total_terjual }} pcs</span>
-                                    <div class="small text-muted mt-1">Rp {{ number_format($top->total_omset, 0, ',', '.') }}</div>
+                                <div class="text-end flex-shrink-0">
+                                    <span class="badge text-bg-secondary tabular-nums">{{ number_format($top->total_terjual, 0, ',', '.') }} pcs</span>
+                                    <div class="small text-muted mt-1 text-rupiah">Rp {{ number_format($top->total_omset, 0, ',', '.') }}</div>
                                 </div>
                             </div>
                         @endforeach
@@ -181,9 +222,9 @@
     <!-- Live Stock Status Cards Preview -->
     <div class="mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <h5 class="fw-bold mb-0 text-dark">Ringkasan Posisi Bahan Baku Utama</h5>
-            <a href="{{ route('raw-materials.index') }}" class="btn btn-sm btn-link text-primary fw-semibold text-decoration-none">
-                Lihat Selengkapnya &rarr;
+            <h5 class="fw-bold mb-0 text-dark fs-6">Ringkasan Posisi Bahan Baku</h5>
+            <a href="{{ route('raw-materials.index') }}" class="btn btn-sm btn-link text-decoration-none fw-semibold">
+                Lihat Selengkapnya <i class="bi bi-arrow-right ms-1"></i>
             </a>
         </div>
         <div class="row g-3">
@@ -197,15 +238,14 @@
 
     <!-- Recent Stock Movements Ledgers -->
     <div class="row g-4">
-        <!-- Raw Materials Movements -->
         <div class="col-lg-6">
             <div class="card card-siabon p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6 class="fw-bold mb-0 text-dark">Mutasi Bahan Baku Terakhir</h6>
-                    <span class="badge bg-light text-muted border">Buku Besar Audit</span>
+                    <span class="badge text-bg-light border text-secondary">Buku Besar</span>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
                         <thead class="table-light">
                             <tr>
                                 <th>Tanggal</th>
@@ -218,15 +258,15 @@
                         <tbody>
                             @forelse($metrics['recent_raw_movements'] as $rmm)
                                 <tr>
-                                    <td>{{ \Carbon\Carbon::parse($rmm->tanggal)->format('d/m/Y') }}</td>
+                                    <td class="text-nowrap">{{ \Carbon\Carbon::parse($rmm->tanggal)->translatedFormat('d M Y') }}</td>
                                     <td class="fw-semibold">{{ $rmm->rawMaterial->nama_bahan }}</td>
                                     <td>
-                                        <span class="badge {{ $rmm->jenis_transaksi === 'masuk' ? 'bg-success-subtle text-success border border-success' : 'bg-danger-subtle text-danger border border-danger' }}">
+                                        <span class="badge {{ $rmm->jenis_transaksi === 'masuk' ? 'text-bg-success' : 'text-bg-danger' }}">
                                             {{ strtoupper($rmm->jenis_transaksi) }}
                                         </span>
                                     </td>
-                                    <td class="text-end fw-bold">{{ number_format($rmm->jumlah, 2) }}</td>
-                                    <td class="text-end text-muted">{{ number_format($rmm->stok_sesudah, 2) }}</td>
+                                    <td class="text-end fw-bold tabular-nums">{{ number_format($rmm->jumlah, 2, ',', '.') }}</td>
+                                    <td class="text-end text-muted tabular-nums">{{ number_format($rmm->stok_sesudah, 2, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -239,15 +279,14 @@
             </div>
         </div>
 
-        <!-- Product Stock Movements -->
         <div class="col-lg-6">
             <div class="card card-siabon p-3 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h6 class="fw-bold mb-0 text-dark">Mutasi Produk Jadi Terakhir</h6>
-                    <span class="badge bg-light text-muted border">Buku Besar Distribusi</span>
+                    <span class="badge text-bg-light border text-secondary">Distribusi</span>
                 </div>
                 <div class="table-responsive">
-                    <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                    <table class="table table-sm table-hover align-middle mb-0 small">
                         <thead class="table-light">
                             <tr>
                                 <th>Tanggal</th>
@@ -260,15 +299,15 @@
                         <tbody>
                             @forelse($metrics['recent_prod_movements'] as $psm)
                                 <tr>
-                                    <td>{{ \Carbon\Carbon::parse($psm->tanggal)->format('d/m/Y') }}</td>
-                                    <td class="fw-semibold">{{ $psm->productVariant->sku }}</td>
+                                    <td class="text-nowrap">{{ \Carbon\Carbon::parse($psm->tanggal)->translatedFormat('d M Y') }}</td>
+                                    <td class="fw-semibold font-monospace">{{ $psm->productVariant->sku }}</td>
                                     <td>
-                                        <span class="badge {{ $psm->jenis_transaksi === 'masuk' ? 'bg-success-subtle text-success border border-success' : 'bg-primary-subtle text-primary border border-primary' }}">
+                                        <span class="badge {{ $psm->jenis_transaksi === 'masuk' ? 'text-bg-success' : 'text-bg-secondary' }}">
                                             {{ strtoupper($psm->jenis_transaksi) }}
                                         </span>
                                     </td>
-                                    <td class="text-end fw-bold">{{ number_format($psm->jumlah, 0) }} pcs</td>
-                                    <td class="text-end text-muted">{{ number_format($psm->stok_sesudah, 0) }}</td>
+                                    <td class="text-end fw-bold tabular-nums">{{ number_format($psm->jumlah, 0, ',', '.') }} pcs</td>
+                                    <td class="text-end text-muted tabular-nums">{{ number_format($psm->stok_sesudah, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -297,13 +336,13 @@
                     datasets: [{
                         label: 'Total Penjualan (Rp)',
                         data: totals,
-                        borderColor: '#B5502E',
-                        backgroundColor: 'rgba(181, 80, 46, 0.1)',
+                        borderColor: '#9A3412',
+                        backgroundColor: 'rgba(154, 52, 18, 0.08)',
                         fill: true,
-                        tension: 0.3,
-                        pointBackgroundColor: '#7A3418',
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
+                        tension: 0.25,
+                        pointBackgroundColor: '#9A3412',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
                         borderWidth: 2
                     }]
                 },

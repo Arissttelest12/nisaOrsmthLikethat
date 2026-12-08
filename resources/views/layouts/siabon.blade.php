@@ -6,246 +6,282 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Dashboard' }} — SiAbon UD. Abon Ibu Karwati</title>
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Vite Assets -->
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
 <body>
-    <div class="d-flex" id="wrapper">
-        <!-- Sidebar Navigation -->
-        <aside class="siabon-sidebar d-flex flex-column flex-shrink-0" style="width: 260px;">
-            <!-- Brand -->
-            <div class="px-3 mb-4">
-                <a href="{{ route('dashboard') }}" class="text-decoration-none">
-                    <div class="siabon-brand-badge w-100 justify-content-center py-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16">
-                            <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm9.5-1a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
-                        </svg>
-                        <span class="fs-5 fw-bold">SiAbon</span>
-                    </div>
+    @php
+        $activeAlerts = \App\Models\StockAlert::with(['rawMaterial', 'productVariant', 'productionBatch'])
+            ->where('sudah_ditangani', false)
+            ->orderBy('waktu_alert', 'desc')
+            ->get();
+        $pendingAlertCount = $activeAlerts->count();
+    @endphp
+
+    <div class="d-flex min-vh-100" id="wrapper">
+        <!-- Responsive Sidebar (Permanent >= 992px, Offcanvas < 992px) -->
+        <aside id="siabonSidebar" class="offcanvas-lg offcanvas-start siabon-sidebar d-flex flex-column" tabindex="-1" aria-labelledby="siabonSidebarLabel">
+            <div class="offcanvas-header border-bottom d-lg-none px-3 py-3">
+                <a href="{{ route('dashboard') }}" class="siabon-brand-mark" id="siabonSidebarLabel">
+                    <span class="siabon-brand-icon"><i class="bi bi-box-seam-fill"></i></span>
+                    <span>SiAbon</span>
                 </a>
-                <div class="text-center mt-2 text-muted" style="font-size: 0.72rem;">
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#siabonSidebar" aria-label="Tutup menu"></button>
+            </div>
+
+            <div class="d-none d-lg-block px-3 pt-4 pb-3 border-bottom">
+                <a href="{{ route('dashboard') }}" class="siabon-brand-mark fs-5">
+                    <span class="siabon-brand-icon"><i class="bi bi-box-seam-fill"></i></span>
+                    <span>SiAbon</span>
+                </a>
+                <div class="text-muted mt-1" style="font-size: 0.75rem;">
                     UD. Abon Ibu Karwati — Cianjur
                 </div>
             </div>
 
-            <!-- Nav Items according to Role Policies -->
-            <ul class="nav nav-pills flex-column mb-auto">
-                <li class="nav-item">
-                    <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-                        </svg>
-                        Dashboard
-                    </a>
-                </li>
+            <div class="offcanvas-body d-flex flex-column flex-grow-1 p-0 py-2 overflow-y-auto">
+                <ul class="nav nav-pills flex-column mb-auto">
+                    <li class="nav-item">
+                        <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard*') ? 'active' : '' }}">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
 
-                {{-- Gudang & Produksi --}}
-                @can('viewAny', \App\Models\RawMaterial::class)
-                <li class="nav-item mt-3 px-3">
-                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px;">Logistik & Gudang</small>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('raw-materials.index') }}" class="nav-link {{ request()->routeIs('raw-materials*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                        </svg>
-                        Bahan Baku
-                    </a>
-                </li>
-                @endcan
+                    {{-- Logistik & Gudang --}}
+                    @if(Auth::user()->can('viewAny', \App\Models\RawMaterial::class) || Auth::user()->can('viewAny', \App\Models\Supplier::class) || Auth::user()->can('viewAny', \App\Models\ProductionBatch::class) || Auth::user()->can('viewAny', \App\Models\Product::class))
+                        <li class="siabon-nav-group">Logistik &amp; Gudang</li>
+                    @endif
 
-                @can('viewAny', \App\Models\Supplier::class)
-                <li class="nav-item">
-                    <a href="{{ route('suppliers.index') }}" class="nav-link {{ request()->routeIs('suppliers*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                        Pemasok
-                    </a>
-                </li>
-                @endcan
+                    @can('viewAny', \App\Models\RawMaterial::class)
+                        <li class="nav-item">
+                            <a href="{{ route('raw-materials.index') }}" class="nav-link {{ request()->routeIs('raw-materials*') ? 'active' : '' }}">
+                                <i class="bi bi-boxes"></i>
+                                <span>Bahan Baku</span>
+                            </a>
+                        </li>
+                    @endcan
 
-                @can('viewAny', \App\Models\ProductionBatch::class)
-                <li class="nav-item">
-                    <a href="{{ route('production.index') }}" class="nav-link {{ request()->routeIs('production*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
-                        </svg>
-                        Produksi & QC
-                    </a>
-                </li>
-                @endcan
+                    @can('viewAny', \App\Models\Supplier::class)
+                        <li class="nav-item">
+                            <a href="{{ route('suppliers.index') }}" class="nav-link {{ request()->routeIs('suppliers*') ? 'active' : '' }}">
+                                <i class="bi bi-building"></i>
+                                <span>Pemasok</span>
+                            </a>
+                        </li>
+                    @endcan
 
-                @can('viewAny', \App\Models\Product::class)
-                <li class="nav-item">
-                    <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/>
-                        </svg>
-                        Produk & Varian
-                    </a>
-                </li>
-                @endcan
+                    @can('viewAny', \App\Models\ProductionBatch::class)
+                        <li class="nav-item">
+                            <a href="{{ route('production.index') }}" class="nav-link {{ request()->routeIs('production*') ? 'active' : '' }}">
+                                <i class="bi bi-gear-wide-connected"></i>
+                                <span>Produksi &amp; QC</span>
+                            </a>
+                        </li>
+                    @endcan
 
-                {{-- Penjualan & Distribusi --}}
-                @can('viewAny', \App\Models\Order::class)
-                <li class="nav-item mt-3 px-3">
-                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px;">Penjualan & Distribusi</small>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('customers.index') }}" class="nav-link {{ request()->routeIs('customers*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                        </svg>
-                        Pelanggan
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                        </svg>
-                        Pesanan (Order)
-                    </a>
-                </li>
-                @endcan
+                    @can('viewAny', \App\Models\Product::class)
+                        <li class="nav-item">
+                            <a href="{{ route('products.index') }}" class="nav-link {{ request()->routeIs('products*') ? 'active' : '' }}">
+                                <i class="bi bi-tags"></i>
+                                <span>Produk &amp; Varian</span>
+                            </a>
+                        </li>
+                    @endcan
 
-                @can('viewAny', \App\Models\Shipment::class)
-                <li class="nav-item">
-                    <a href="{{ route('shipments.index') }}" class="nav-link {{ request()->routeIs('shipments*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0" />
-                        </svg>
-                        Surat Jalan & Kirim
-                    </a>
-                </li>
-                @endcan
+                    {{-- Penjualan & Distribusi --}}
+                    @if(Auth::user()->can('viewAny', \App\Models\Customer::class) || Auth::user()->can('viewAny', \App\Models\Order::class) || Auth::user()->can('viewAny', \App\Models\Shipment::class))
+                        <li class="siabon-nav-group">Penjualan &amp; Distribusi</li>
+                    @endif
 
-                {{-- Analitik & Audit --}}
-                @if(Auth::user()->isAdmin() || Auth::user()->isManajer())
-                <li class="nav-item mt-3 px-3">
-                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px;">Analitik & Audit</small>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                        </svg>
-                        Laporan & Analitik
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('audit-logs.index') }}" class="nav-link {{ request()->routeIs('audit-logs*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        Audit Trail Log
-                    </a>
-                </li>
-                @endif
+                    @can('viewAny', \App\Models\Customer::class)
+                        <li class="nav-item">
+                            <a href="{{ route('customers.index') }}" class="nav-link {{ request()->routeIs('customers*') ? 'active' : '' }}">
+                                <i class="bi bi-people"></i>
+                                <span>Pelanggan</span>
+                            </a>
+                        </li>
+                    @endcan
 
-                @can('viewAny', \App\Models\User::class)
-                <li class="nav-item mt-3 px-3">
-                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px;">Administrasi</small>
-                </li>
-                <li class="nav-item">
-                    <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users*') ? 'active' : '' }}">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
-                        </svg>
-                        Manajemen Pengguna
-                    </a>
-                </li>
-                @endcan
-            </ul>
+                    @can('viewAny', \App\Models\Order::class)
+                        <li class="nav-item">
+                            <a href="{{ route('orders.index') }}" class="nav-link {{ request()->routeIs('orders*') ? 'active' : '' }}">
+                                <i class="bi bi-receipt"></i>
+                                <span>Pesanan</span>
+                            </a>
+                        </li>
+                    @endcan
 
-            <!-- User Info & Logout -->
-            <div class="border-top p-3 mt-auto bg-light">
-                <div class="d-flex align-items-center justify-content-between">
-                    <div class="overflow-hidden me-2">
-                        <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">{{ Auth::user()->nama }}</div>
-                        <span class="badge bg-secondary text-white text-uppercase" style="font-size: 0.65rem;">
-                            {{ Auth::user()->roleLabel() }}
-                        </span>
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Keluar">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                                <path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0v2z"/>
-                                <path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708l3-3z"/>
-                            </svg>
-                        </button>
-                    </form>
+                    @can('viewAny', \App\Models\Shipment::class)
+                        <li class="nav-item">
+                            <a href="{{ route('shipments.index') }}" class="nav-link {{ request()->routeIs('shipments*') ? 'active' : '' }}">
+                                <i class="bi bi-truck"></i>
+                                <span>Surat Jalan &amp; Kirim</span>
+                            </a>
+                        </li>
+                    @endcan
+
+                    {{-- Analitik & Audit --}}
+                    @if(Auth::user()->isAdmin() || Auth::user()->isManajer())
+                        <li class="siabon-nav-group">Analitik &amp; Audit</li>
+                        <li class="nav-item">
+                            <a href="{{ route('reports.index') }}" class="nav-link {{ request()->routeIs('reports*') ? 'active' : '' }}">
+                                <i class="bi bi-bar-chart-line"></i>
+                                <span>Laporan &amp; Analitik</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('audit-logs.index') }}" class="nav-link {{ request()->routeIs('audit-logs*') ? 'active' : '' }}">
+                                <i class="bi bi-clock-history"></i>
+                                <span>Audit Trail Log</span>
+                            </a>
+                        </li>
+                    @endif
+
+                    @can('viewAny', \App\Models\User::class)
+                        <li class="siabon-nav-group">Administrasi</li>
+                        <li class="nav-item">
+                            <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users*') ? 'active' : '' }}">
+                                <i class="bi bi-person-gear"></i>
+                                <span>Manajemen Pengguna</span>
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
+
+                <div class="border-top p-3 mt-auto d-lg-none">
+                    <div class="small fw-semibold text-dark">{{ Auth::user()->nama }}</div>
+                    <div class="small text-muted mb-2">{{ Auth::user()->roleLabel() }}</div>
+                    <a href="{{ route('profile.edit') }}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-person-circle me-1"></i> Profil Saya
+                    </a>
                 </div>
             </div>
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-grow-1 d-flex flex-column min-vh-100 overflow-hidden">
+        <div class="flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0;">
             <!-- Topbar -->
-            <header class="navbar navbar-expand bg-white border-bottom px-4 py-2.5 shadow-sm">
-                <div class="container-fluid p-0">
-                    <span class="navbar-text brand-font text-muted d-none d-md-block" style="font-size: 0.9rem;">
-                        Sistem Informasi Stok & Distribusi Abon (SiAbon) — Cianjur
-                    </span>
+            <header class="bg-white border-bottom px-3 px-lg-4 py-2 d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-2 min-w-0">
+                    <button class="btn btn-outline-secondary btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#siabonSidebar" aria-controls="siabonSidebar" aria-label="Buka menu navigasi">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <span class="fw-bold text-dark text-truncate fs-6">{{ $title ?? 'Dashboard' }}</span>
+                </div>
 
-                    <div class="ms-auto d-flex align-items-center gap-3">
-                        @php
-                            $pendingAlertCount = \App\Models\StockAlert::where('sudah_ditangani', false)->count();
-                        @endphp
-                        @if($pendingAlertCount > 0)
-                            <a href="{{ route('dashboard') }}" class="btn btn-sm btn-outline-danger position-relative d-inline-flex align-items-center gap-1">
-                                <span>⚠ Alert Stok</span>
-                                <span class="badge bg-danger rounded-pill">{{ $pendingAlertCount }}</span>
-                            </a>
-                        @endif
+                <div class="d-flex align-items-center gap-2 gap-md-3 flex-shrink-0">
+                    <!-- Lonceng Peringatan Stok -->
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary position-relative d-inline-flex align-items-center gap-1"
+                                type="button"
+                                id="alertBellDropdown"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                                aria-label="Daftar peringatan stok">
+                            <i class="bi bi-bell"></i>
+                            @if($pendingAlertCount > 0)
+                                <span class="badge rounded-pill bg-danger tabular-nums">{{ $pendingAlertCount }}</span>
+                            @endif
+                        </button>
 
-                        <span class="text-muted small">
-                            {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
-                        </span>
+                        <div class="dropdown-menu dropdown-menu-end p-0 border shadow-sm" aria-labelledby="alertBellDropdown" style="width: 340px; max-width: 92vw;">
+                            <div class="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+                                <span class="fw-bold small text-dark">Peringatan Stok Aktif</span>
+                                <span class="badge bg-secondary tabular-nums">{{ $pendingAlertCount }}</span>
+                            </div>
+                            <div style="max-height: 320px; overflow-y: auto;">
+                                @forelse($activeAlerts as $alert)
+                                    @php
+                                        $alertItemName = $alert->tipe_item === 'bahan_baku'
+                                            ? ($alert->rawMaterial->nama_bahan ?? '-')
+                                            : ($alert->productVariant->sku ?? '-');
+                                        $alertLabel = match($alert->tipe_alert) {
+                                            'stok_minimum' => 'Stok Kritis',
+                                            'stok_maksimum' => 'Overstock',
+                                            'akan_kedaluwarsa' => 'H-30 Kedaluwarsa',
+                                            'kedaluwarsa' => 'Kedaluwarsa',
+                                            default => $alert->tipe_alert,
+                                        };
+                                        $alertBadgeClass = in_array($alert->tipe_alert, ['stok_minimum', 'kedaluwarsa'], true)
+                                            ? 'text-bg-danger'
+                                            : 'text-bg-warning';
+                                    @endphp
+                                    <div class="p-3 border-bottom">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-semibold small text-dark">
+                                                {{ $alertItemName }}
+                                                @if($alert->productionBatch)
+                                                    <span class="text-muted fw-normal">({{ $alert->productionBatch->kode_batch }})</span>
+                                                @endif
+                                            </div>
+                                            <span class="badge {{ $alertBadgeClass }}" style="font-size: 0.7rem;">{{ $alertLabel }}</span>
+                                        </div>
+                                        <div class="small text-muted mb-2 tabular-nums">
+                                            @if(in_array($alert->tipe_alert, ['akan_kedaluwarsa', 'kedaluwarsa'], true) && $alert->productionBatch)
+                                                Kedaluwarsa: {{ \Carbon\Carbon::parse($alert->productionBatch->tanggal_kedaluwarsa)->translatedFormat('d M Y') }} · Sisa {{ number_format($alert->stok_saat_alert, 0, ',', '.') }} pcs
+                                            @else
+                                                Stok saat alert: {{ number_format($alert->stok_saat_alert, 2, ',', '.') }}
+                                            @endif
+                                        </div>
+                                        @can('resolve', $alert)
+                                            <form method="POST" action="{{ route('stock-alerts.resolve', $alert) }}">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary w-100" data-keep-label="true">
+                                                    <i class="bi bi-check2 me-1"></i>Tandai Ditangani
+                                                </button>
+                                            </form>
+                                        @endcan
+                                    </div>
+                                @empty
+                                    <div class="p-4 text-center text-muted small">
+                                        <i class="bi bi-check-circle d-block fs-4 mb-1 text-success"></i>
+                                        Tidak ada peringatan aktif.
+                                    </div>
+                                @endforelse
+                            </div>
+                        </div>
                     </div>
+
+                    <!-- User Identity & Role Badge -->
+                    <div class="d-none d-sm-flex align-items-center gap-2 border-start ps-3">
+                        <a href="{{ route('profile.edit') }}" class="text-decoration-none text-end">
+                            <div class="fw-semibold text-dark small lh-sm">{{ Auth::user()->nama }}</div>
+                            <span class="badge text-bg-light border text-secondary" style="font-size: 0.68rem;">
+                                {{ Auth::user()->roleLabel() }}
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Logout -->
+                    <form method="POST" action="{{ route('logout') }}" class="m-0">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" title="Keluar" aria-label="Keluar dari sistem" data-keep-label="true">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="d-none d-md-inline">Keluar</span>
+                        </button>
+                    </form>
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-grow-1 p-4 overflow-y-auto">
-                {{-- Flash Notifications --}}
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-check-circle-fill text-success" viewBox="0 0 16 16">
-                            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
-                        </svg>
-                        <div>{{ session('success') }}</div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 mb-4" role="alert">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-exclamation-triangle-fill text-danger" viewBox="0 0 16 16">
-                            <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-                        </svg>
-                        <div>{{ session('error') }}</div>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-
+            <main class="flex-grow-1 p-3 p-lg-4">
                 @if($errors->any())
                     <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                        <h6 class="fw-bold mb-1">Periksa kembali input Anda:</h6>
+                        <div class="fw-bold mb-1"><i class="bi bi-exclamation-circle me-1"></i>Periksa kembali input Anda:</div>
                         <ul class="mb-0 small ps-3">
                             @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
                         </ul>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                     </div>
                 @endif
 
@@ -254,9 +290,34 @@
 
             <!-- Footer -->
             <footer class="bg-white border-top py-2 px-4 text-center text-muted small">
-                SiAbon &copy; {{ date('Y') }} UD. Abon Ibu Karwati — Cianjur, Jawa Barat. Sistem Informasi Stok & Distribusi Terintegrasi.
+                SiAbon &copy; {{ date('Y') }} UD. Abon Ibu Karwati — Cianjur, Jawa Barat.
             </footer>
         </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1080;">
+        @if(session('success'))
+            <div class="toast siabon-toast align-items-center text-bg-success border-0" role="status" aria-live="polite" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+                </div>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="toast siabon-toast align-items-center text-bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+                </div>
+            </div>
+        @endif
     </div>
 </body>
 </html>

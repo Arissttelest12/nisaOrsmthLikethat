@@ -1,27 +1,31 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    <x-slot name="title">Konfirmasi Kata Sandi</x-slot>
+
+    <h2 class="h5 fw-bold text-dark mb-2">Konfirmasi Kata Sandi</h2>
+    <p class="text-muted small mb-4">
+        Ini adalah area aman aplikasi. Harap konfirmasi kata sandi Anda sebelum melanjutkan.
+    </p>
 
     <form method="POST" action="{{ route('password.confirm') }}">
         @csrf
 
-        <!-- Password -->
-        <div>
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="mb-3">
+            <label for="password" class="form-label fw-semibold text-dark">Kata Sandi</label>
+            <input id="password"
+                   class="form-control @error('password') is-invalid @enderror"
+                   type="password"
+                   name="password"
+                   required
+                   autocomplete="current-password">
+            @error('password')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
 
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
-                {{ __('Confirm') }}
-            </x-primary-button>
+        <div class="d-grid">
+            <button type="submit" class="btn btn-primary btn-mobile-touch">
+                Konfirmasi
+            </button>
         </div>
     </form>
 </x-guest-layout>

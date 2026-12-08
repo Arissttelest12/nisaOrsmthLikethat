@@ -12,26 +12,26 @@
             margin: 20px;
         }
         .header {
-            border-bottom: 2px solid #B5502E;
+            border-bottom: 2px solid #9A3412;
             padding-bottom: 10px;
             margin-bottom: 15px;
         }
         .company-title {
             font-size: 18px;
             font-weight: bold;
-            color: #7A3418;
+            color: #9A3412;
             margin: 0;
         }
         .company-sub {
             font-size: 10px;
-            color: #555;
+            color: #475569;
             margin: 2px 0 0 0;
         }
         .doc-title {
             text-align: center;
             font-size: 16px;
             font-weight: bold;
-            color: #B5502E;
+            color: #0F172A;
             margin: 15px 0 5px 0;
             text-transform: uppercase;
             letter-spacing: 1px;

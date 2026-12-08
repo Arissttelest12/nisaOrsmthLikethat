@@ -1,60 +1,48 @@
-// Google Fonts: Fraunces (Headings) & Plus Jakarta Sans (Body)
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap');
+// Font: Plus Jakarta Sans
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
 // ==========================================
-// DESIGN TOKENS - UD. Abon Ibu Karwati
+// DESIGN TOKENS - SiAbon Clean Operational ERP
 // ==========================================
+$primary:       #9A3412;  // Hanya aksi utama dan menu aktif
+$secondary:     #475569;
+$body-bg:       #F8FAFC;
+$body-color:    #0F172A;
+$surface:       #FFFFFF;
+$border-color:  #E2E8F0;
+$text-muted:    #475569;
 
-// Color Palette
-$primary:       #B5502E;  // Terracotta Abon
-$primary-dark:  #7A3418;  // Cokelat Karamel
-$primary-light: #F6E6DE;  // Terracotta Tint
-$secondary:     #5C5450;  // Slate Muted
-$body-bg:       #FBF3E9;  // Krem Hangat
-$body-color:    #2C2523;  // Dark Roast
-$surface:       #FFFFFF;  // Surface Card & Table
-$success:       #4E7A3D;  // Halal Green / Stok Aman
-$success-bg:    #EAF3E7;
-$warning:       #D99B2B;  // Ambang Batas Stok
-$warning-bg:    #FEF5E7;
-$warning-text:  #875402;  // Accessible dark text for warning badge (WCAG AA 4.5:1+)
-$danger:        #B23A2E;  // Kritis / Ditolak / Stockout
-$danger-bg:     #FDEDEC;
-$info:          #2A6F97;  // Navy Distribusi
-$info-bg:       #E8F4FA;
+$success:       #166534;
+$warning:       #B45309;
+$danger:        #991B1B;
+$info:          #075985;
 
 // Typography
 $font-family-sans-serif: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-$font-family-serif: 'Fraunces', Georgia, serif;
 $font-family-base: $font-family-sans-serif;
-$headings-font-family: $font-family-serif;
-$headings-font-weight: 600;
-$headings-color: #201715;
+$headings-font-family: $font-family-sans-serif;
+$headings-font-weight: 700;
+$headings-color: #0F172A;
 
-// Spacing & Radius
-$border-radius: 10px;
-$border-radius-sm: 6px;
-$border-radius-lg: 16px;
+// Radius & Flat Borders
+$border-radius: 0.5rem;
+$border-radius-sm: 0.375rem;
+$border-radius-lg: 0.75rem;
 
-// Shadows
-$box-shadow-sm: 0 1px 3px rgba(44, 37, 35, 0.06), 0 1px 2px rgba(44, 37, 35, 0.04);
-$box-shadow: 0 4px 12px rgba(44, 37, 35, 0.08);
-$box-shadow-lg: 0 8px 24px rgba(44, 37, 35, 0.12);
+$box-shadow-sm: none;
+$box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+$box-shadow-lg: 0 4px 12px rgba(15, 23, 42, 0.08);
 
-// Component Defaults
-$card-border-color: rgba(181, 80, 46, 0.12);
+$card-border-color: $border-color;
 $card-cap-bg: transparent;
-$table-border-color: rgba(44, 37, 35, 0.08);
-$input-border-color: #D9CFC7;
+$table-border-color: $border-color;
+$input-border-color: #CBD5E1;
 $input-focus-border-color: $primary;
-$input-focus-box-shadow: 0 0 0 0.25rem rgba(181, 80, 46, 0.2);
+$input-focus-box-shadow: 0 0 0 0.2rem rgba(154, 52, 18, 0.18);
 
-// Import Bootstrap
+// Bootstrap & Bootstrap Icons
 @import "bootstrap/scss/bootstrap";
-
-// ==========================================
-// CUSTOM UTILITIES & ATOMS
-// ==========================================
+@import "bootstrap-icons/font/bootstrap-icons.css";
 
 body {
     background-color: $body-bg;
@@ -63,49 +51,50 @@ body {
     min-height: 100vh;
 }
 
-h1, h2, h3, h4, .brand-font {
-    font-family: $headings-font-family;
-    letter-spacing: -0.01em;
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
 }
 
-// Brand Navbar & Sidebar
-.siabon-brand-badge {
-    background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-    color: #fff;
-    padding: 0.35rem 0.75rem;
-    border-radius: 8px;
-    font-weight: 700;
-    font-family: $headings-font-family;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
+.text-rupiah {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
+// Sidebar
 .siabon-sidebar {
-    background-color: #FFFFFF;
-    border-right: 1px solid rgba(181, 80, 46, 0.12);
-    min-height: 100vh;
-    padding-top: 1.5rem;
-    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.02);
+    width: 260px;
+    background-color: $surface;
+    border-right: 1px solid $border-color;
 
-    .nav-item {
-        margin-bottom: 0.25rem;
+    @media (min-width: 992px) {
+        min-height: 100vh;
+        flex-shrink: 0;
+    }
+
+    .siabon-nav-group {
+        font-size: 0.6875rem;
+        letter-spacing: 0.06em;
+        color: #475569;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 0.85rem 1rem 0.3rem;
     }
 
     .nav-link {
-        color: #5C5450;
+        color: #475569;
         font-weight: 500;
-        padding: 0.65rem 1.25rem;
-        border-radius: 8px;
-        margin: 0 0.75rem;
+        font-size: 0.9rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: $border-radius-sm;
+        margin: 0.1rem 0.65rem;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        transition: all 0.15s ease-in-out;
+        gap: 0.65rem;
+        transition: background-color 0.15s ease, color 0.15s ease;
 
         &:hover {
-            color: $primary-dark;
-            background-color: $primary-light;
+            color: #0F172A;
+            background-color: #F1F5F9;
         }
 
         &.active {
@@ -114,89 +103,91 @@ h1, h2, h3, h4, .brand-font {
             font-weight: 600;
         }
 
-        svg {
-            width: 1.2rem;
-            height: 1.2rem;
+        i {
+            font-size: 1rem;
+            line-height: 1;
         }
+    }
+}
+
+.siabon-brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #0F172A;
+    font-weight: 700;
+    text-decoration: none;
+
+    .siabon-brand-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        background-color: $primary;
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
     }
 }
 
 // Cards
 .card-siabon {
     background-color: $surface;
-    border: 1px solid rgba(181, 80, 46, 0.12);
+    border: 1px solid $border-color;
     border-radius: $border-radius;
-    box-shadow: $box-shadow-sm;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-    &:hover {
-        box-shadow: $box-shadow;
-    }
+    box-shadow: none;
 }
 
-// Mobile-First Touch Targets (min 44px)
+// Touch target buttons on mobile
 .btn-mobile-touch {
-    min-height: 48px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    font-weight: 600;
-    padding: 0.6rem 1.25rem;
-}
-
-// High-contrast custom badges for WCAG AA
-.badge-stok-aman {
-    background-color: $success-bg;
-    color: #1e4514;
-    border: 1px solid rgba(78, 122, 61, 0.3);
     font-weight: 600;
 }
 
-.badge-stok-kritis {
-    background-color: $danger-bg;
-    color: #781c13;
-    border: 1px solid rgba(178, 58, 46, 0.3);
-    font-weight: 600;
-}
-
-.badge-stok-overstock {
-    background-color: $warning-bg;
-    color: $warning-text;
-    border: 1px solid rgba(217, 155, 43, 0.3);
-    font-weight: 600;
-}
-
-// Sticky Data Tables
+// Table
 .table-responsive-sticky {
-    max-height: 600px;
-    overflow-y: auto;
+    max-height: 620px;
+    overflow: auto;
 
     thead th {
         position: sticky;
         top: 0;
-        background-color: #F8EFE4;
-        color: #4A3E39;
+        background-color: #F1F5F9;
+        color: #0F172A;
+        font-size: 0.8125rem;
+        font-weight: 600;
         z-index: 2;
-        border-bottom: 2px solid rgba(181, 80, 46, 0.2);
+        border-bottom: 1px solid $border-color;
+        white-space: nowrap;
     }
 }
 
-// Focus visible styles
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
-    outline: 3px solid $primary !important;
+// Accessible focus ring
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid $primary !important;
     outline-offset: 2px !important;
 }
 
-// Progress Bar for Stock Proportion
+// Progress bar for stock proportion
 .stock-progress {
-    height: 8px;
-    border-radius: 4px;
-    background-color: #E6DDD5;
+    height: 6px;
+    border-radius: 3px;
+    background-color: #E2E8F0;
     overflow: hidden;
 
     .stock-progress-bar {
         height: 100%;
-        transition: width 0.4s ease;
+        transition: width 0.3s ease;
     }
+}
+
+// Login Split Screen
+.siabon-login-brand {
+    background-color: $primary;
+    color: #FFFFFF;
 }

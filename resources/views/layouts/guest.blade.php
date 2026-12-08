@@ -6,29 +6,50 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Masuk Sistem' }} — SiAbon UD. Abon Ibu Karwati</title>
 
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Vite Assets -->
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body class="d-flex align-items-center justify-content-center min-vh-100 py-5" style="background-color: #FBF3E9;">
-    <div class="container" style="max-width: 520px;">
-        <div class="text-center mb-4">
-            <div class="siabon-brand-badge mb-2 py-2 px-3 fs-4 shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm9.5-1a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/>
-                </svg>
-                <span>SiAbon Karwati</span>
-            </div>
-            <h4 class="brand-font fw-bold text-dark mt-2 mb-1">UD. Abon Ibu Karwati</h4>
-            <p class="text-muted small">Sistem Informasi Stok & Distribusi Berbasis Web (Cianjur, Sejak 1991)</p>
-        </div>
+<body class="min-vh-100 d-flex flex-column">
+    <div class="container-fluid flex-grow-1 d-flex p-0">
+        <div class="row g-0 flex-grow-1 w-100">
+            <!-- Left Identity Panel -->
+            <div class="col-lg-6 siabon-login-brand d-flex flex-column justify-content-between p-4 p-lg-5">
+                <div>
+                    <div class="d-inline-flex align-items-center gap-2 px-3 py-2 rounded bg-white text-dark fw-bold mb-4">
+                        <i class="bi bi-box-seam-fill text-primary"></i>
+                        <span>SiAbon</span>
+                    </div>
+                    <h1 class="h2 fw-bold text-white mb-2">UD. Abon Ibu Karwati</h1>
+                    <p class="mb-0 opacity-75">Cianjur, Jawa Barat — Sejak 1991</p>
+                </div>
 
-        <div class="card card-siabon p-4 shadow">
-            {{ $slot }}
+                <div class="my-4 my-lg-0">
+                    <h2 class="h4 fw-bold text-white mb-3">Sistem Informasi Manajemen Produksi, Stok &amp; Distribusi</h2>
+                    <ul class="list-unstyled small mb-0 opacity-90 d-grid gap-2">
+                        <li><i class="bi bi-check2-circle me-2"></i>Pengawasan bahan baku &amp; buku besar mutasi terintegrasi</li>
+                        <li><i class="bi bi-check2-circle me-2"></i>Pelacakan batch produksi, QC, dan kedaluwarsa FEFO</li>
+                        <li><i class="bi bi-check2-circle me-2"></i>Pengelolaan pesanan pelanggan &amp; cetak surat jalan</li>
+                    </ul>
+                </div>
+
+                <div class="small opacity-75 d-none d-lg-block">
+                    &copy; {{ date('Y') }} UD. Abon Ibu Karwati. Akses terbatas untuk personel internal.
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center p-4 p-lg-5 bg-light">
+                <div class="w-100" style="max-width: 420px;">
+                    <div class="card card-siabon p-4 p-md-5">
+                        {{ $slot }}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </body>
