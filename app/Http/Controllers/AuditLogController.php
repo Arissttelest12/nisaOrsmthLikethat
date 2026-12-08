@@ -12,7 +12,7 @@ class AuditLogController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        if (!$user->isAdmin() && !$user->isManajer()) {
+        if (!$user || !$user->aktif || (!$user->isAdmin() && !$user->isManajer())) {
             abort(403, 'Anda tidak memiliki hak akses ke modul Audit Trail.');
         }
 

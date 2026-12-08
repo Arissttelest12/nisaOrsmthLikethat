@@ -6,33 +6,34 @@ use App\Models\User;
 
 class UserPolicy
 {
-    public function before(User $user, string $ability): ?bool
-    {
-        if ($user->isAdmin()) {
-            return true;
-        }
-
-        return null;
-    }
-
     public function viewAny(User $user): bool
     {
-        return false;
+        return $user->aktif && $user->isAdmin();
     }
 
     public function view(User $user, User $model): bool
     {
-        return $user->id === $model->id;
+        return $user->aktif && ($user->isAdmin() || $user->id === $model->id);
     }
 
     public function create(User $user): bool
     {
-        return false;
+        return $user->aktif && $user->isAdmin();
     }
 
     public function update(User $user, User $model): bool
     {
-        return $user->id === $model->id;
+        return $user->aktif && ($user->isAdmin() || $user->id === $model->id);
+    }
+
+    public function toggleActive(User $user, User $model): bool
+    {
+        return $user->aktif && $user->isAdmin() && $user->id !== $model->id;
+    }
+
+    public function resetPassword(User $user, User $model): bool
+    {
+        return $user->aktif && $user->isAdmin();
     }
 
     public function delete(User $user, User $model): bool

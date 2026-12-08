@@ -149,6 +149,20 @@
                     </a>
                 </li>
                 @endif
+
+                @can('viewAny', \App\Models\User::class)
+                <li class="nav-item mt-3 px-3">
+                    <small class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.8px;">Administrasi</small>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users*') ? 'active' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        Manajemen Pengguna
+                    </a>
+                </li>
+                @endcan
             </ul>
 
             <!-- User Info & Logout -->
@@ -157,7 +171,7 @@
                     <div class="overflow-hidden me-2">
                         <div class="fw-bold text-dark text-truncate" style="font-size: 0.88rem;">{{ Auth::user()->nama }}</div>
                         <span class="badge bg-secondary text-white text-uppercase" style="font-size: 0.65rem;">
-                            {{ str_replace('_', ' ', Auth::user()->role) }}
+                            {{ Auth::user()->roleLabel() }}
                         </span>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">

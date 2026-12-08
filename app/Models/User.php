@@ -15,6 +15,14 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes, Auditable;
 
+    public const ROLES = [
+        'administrator' => 'Administrator',
+        'manajer' => 'Manajer Operasional',
+        'admin_gudang' => 'Admin Gudang',
+        'kepala_produksi' => 'Kepala Produksi',
+        'staf_distribusi' => 'Staf Distribusi',
+    ];
+
     protected $fillable = [
         'nama',
         'name',
@@ -62,8 +70,18 @@ class User extends Authenticatable
         return $this->role === 'admin_gudang';
     }
 
+    public function isKepalaProduksi(): bool
+    {
+        return $this->role === 'kepala_produksi';
+    }
+
     public function isStafDistribusi(): bool
     {
         return $this->role === 'staf_distribusi';
+    }
+
+    public function roleLabel(): string
+    {
+        return self::ROLES[$this->role] ?? str_replace('_', ' ', ucfirst($this->role));
     }
 }

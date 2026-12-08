@@ -8,7 +8,7 @@ class StoreProductionBatchRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && ($this->user()->isAdmin() || $this->user()->isAdminGudang());
+        return $this->user() && $this->user()->aktif && ($this->user()->isAdmin() || $this->user()->isKepalaProduksi());
     }
 
     public function rules(): array

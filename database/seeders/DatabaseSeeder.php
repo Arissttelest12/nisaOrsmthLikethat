@@ -18,12 +18,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $seedPassword = config('app.seed_password');
+        if ($seedPassword === null || $seedPassword === '') {
+            $seedPassword = env('SEED_PASSWORD');
+        }
+
+        if (empty($seedPassword)) {
+            if (app()->isProduction()) {
+                throw new \RuntimeException('SEED_PASSWORD wajib diatur pada environment production.');
+            }
+            $seedPassword = 'SiAbon2026!';
+        }
+
         // 1. Users
         $admin = User::firstOrCreate(
             ['email' => 'admin@siabon.id'],
             [
                 'nama' => 'Hj. Karwati (Administrator)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($seedPassword),
                 'role' => 'administrator',
                 'aktif' => true,
             ]
@@ -33,7 +45,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'manajer@siabon.id'],
             [
                 'nama' => 'Bpk. Rahmat Subagja (Manajer Operasional)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($seedPassword),
                 'role' => 'manajer',
                 'aktif' => true,
             ]
@@ -43,8 +55,18 @@ class DatabaseSeeder extends Seeder
             ['email' => 'gudang@siabon.id'],
             [
                 'nama' => 'Ahmad Supriadi (Admin Gudang)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($seedPassword),
                 'role' => 'admin_gudang',
+                'aktif' => true,
+            ]
+        );
+
+        $produksi = User::firstOrCreate(
+            ['email' => 'produksi@siabon.id'],
+            [
+                'nama' => 'Budi Santoso (Kepala Produksi)',
+                'password' => Hash::make($seedPassword),
+                'role' => 'kepala_produksi',
                 'aktif' => true,
             ]
         );
@@ -53,7 +75,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'distribusi@siabon.id'],
             [
                 'nama' => 'Dedi Kurniawan (Staf Distribusi)',
-                'password' => Hash::make('password'),
+                'password' => Hash::make($seedPassword),
                 'role' => 'staf_distribusi',
                 'aktif' => true,
             ]

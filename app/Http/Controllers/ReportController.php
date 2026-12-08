@@ -23,7 +23,7 @@ class ReportController extends Controller
     protected function checkAccess(): void
     {
         $user = Auth::user();
-        if (!$user || (!$user->isAdmin() && !$user->isManajer())) {
+        if (!$user || !$user->aktif || (!$user->isAdmin() && !$user->isManajer())) {
             abort(403, 'Akses modul analitik dan laporan dibatasi untuk Administrator dan Manajer.');
         }
     }

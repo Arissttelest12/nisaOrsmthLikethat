@@ -28,16 +28,16 @@ class ProductionBatchPolicy
 
     public function create(User $user): bool
     {
-        return $user->aktif && $user->isAdminGudang();
+        return $user->aktif && $user->isKepalaProduksi();
     }
 
     public function update(User $user, ProductionBatch $batch): bool
     {
-        return $user->aktif && $user->isAdminGudang();
+        return $user->aktif && $user->isKepalaProduksi();
     }
 
     public function delete(User $user, ProductionBatch $batch): bool
     {
-        return $user->aktif && $user->isAdminGudang();
+        return $user->aktif && $user->isKepalaProduksi();
     }
 }

@@ -11,6 +11,7 @@ use App\Http\Controllers\RawMaterialController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,7 +25,6 @@ Route::middleware(['auth'])->group(function () {
     // Profil Pengguna
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // 1. Modul Bahan Baku & Pemasok
     Route::prefix('raw-materials')->name('raw-materials.')->group(function () {
@@ -90,6 +90,15 @@ Route::middleware(['auth'])->group(function () {
 
     // 7. Modul Audit Logs
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+
+    // 8. Modul Manajemen Pengguna (Administrator)
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::patch('/{user}', [UserController::class, 'update'])->name('update');
+        Route::patch('/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('toggle-active');
+        Route::patch('/{user}/reset-password', [UserController::class, 'resetPassword'])->name('reset-password');
+    });
 
     // 8. Data Analyst API Endpoints
     Route::prefix('api/reports')->group(function () {

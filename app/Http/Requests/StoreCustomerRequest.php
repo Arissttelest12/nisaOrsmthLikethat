@@ -8,7 +8,7 @@ class StoreCustomerRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user() && ($this->user()->isAdmin() || $this->user()->isStafDistribusi());
+        return $this->user() && $this->user()->aktif && ($this->user()->isAdmin() || $this->user()->isStafDistribusi());
     }
 
     public function rules(): array

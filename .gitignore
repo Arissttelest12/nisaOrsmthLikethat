@@ -11,6 +11,8 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/.agents
+/AUDIT_SiAbon.md
 /auth.json
 /node_modules
 /public/build

@@ -8,4 +8,5 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 \Illuminate\Support\Facades\Schedule::command('stock:snapshot')->dailyAt('23:55');
+\Illuminate\Support\Facades\Schedule::command('audit:prune')->dailyAt('02:00');
 
