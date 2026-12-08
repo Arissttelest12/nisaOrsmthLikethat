@@ -96,101 +96,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Modal Edit User -->
-                    <div class="modal fade" id="modalEditUser{{ $u->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('users.update', $u) }}" class="modal-content">
-                                @csrf
-                                @method('PATCH')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">Ubah Pengguna</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
-                                        <input type="text" name="nama" value="{{ $u->nama }}" class="form-control" required maxlength="100">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
-                                        <input type="email" name="email" value="{{ $u->email }}" class="form-control" required maxlength="150">
-                                    </div>
-                                    <div class="mb-0">
-                                        <label class="form-label fw-semibold">Peran <span class="text-danger">*</span></label>
-                                        <select name="role" class="form-select" required>
-                                            @foreach($roles as $roleKey => $roleLabel)
-                                                <option value="{{ $roleKey }}" {{ $u->role === $roleKey ? 'selected' : '' }}>{{ $roleLabel }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Modal Reset Password -->
-                    <div class="modal fade" id="modalResetPwd{{ $u->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('users.reset-password', $u) }}" class="modal-content">
-                                @csrf
-                                @method('PATCH')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">Atur Ulang Kata Sandi: {{ $u->nama }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Kata Sandi Baru <span class="text-danger">*</span></label>
-                                        <input type="password" name="password" class="form-control" required minlength="8" autocomplete="new-password">
-                                        <div class="form-text">Minimal 8 karakter dengan kombinasi huruf dan angka.</div>
-                                    </div>
-                                    <div class="mb-0">
-                                        <label class="form-label fw-semibold">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
-                                        <input type="password" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password">
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Modal Toggle Active -->
-                    @if($u->id !== Auth::id())
-                    <div class="modal fade" id="modalToggleActive{{ $u->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('users.toggle-active', $u) }}" class="modal-content">
-                                @csrf
-                                @method('PATCH')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">{{ $u->aktif ? 'Nonaktifkan' : 'Aktifkan' }} Akun</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p class="mb-0">
-                                        Apakah Anda yakin ingin <strong>{{ $u->aktif ? 'menonaktifkan' : 'mengaktifkan' }}</strong> akun <strong>{{ $u->nama }}</strong>?
-                                        @if($u->aktif)
-                                            Pengguna yang dinonaktifkan akan langsung keluar dari sistem.
-                                        @endif
-                                    </p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn {{ $u->aktif ? 'btn-danger' : 'btn-success' }}">
-                                        {{ $u->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    @endif
                 @endforeach
             </tbody>
 
@@ -200,51 +105,159 @@
         </x-data-table>
     </div>
 
+    {{-- Modals rendered outside table/card --}}
+    @foreach($users as $u)
+        <!-- Modal Edit User -->
+        <div class="modal fade" id="modalEditUser{{ $u->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('users.update', $u) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Ubah Pengguna</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                                <input type="text" name="nama" value="{{ $u->nama }}" class="form-control" required maxlength="100">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" name="email" value="{{ $u->email }}" class="form-control" required maxlength="150">
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label fw-semibold">Peran <span class="text-danger">*</span></label>
+                                <select name="role" class="form-select" required>
+                                    @foreach($roles as $roleKey => $roleLabel)
+                                        <option value="{{ $roleKey }}" {{ $u->role === $roleKey ? 'selected' : '' }}>{{ $roleLabel }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Reset Password -->
+        <div class="modal fade" id="modalResetPwd{{ $u->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('users.reset-password', $u) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Atur Ulang Kata Sandi: {{ $u->nama }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Kata Sandi Baru <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control" required minlength="8" autocomplete="new-password">
+                                <div class="form-text">Minimal 8 karakter dengan kombinasi huruf dan angka.</div>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label fw-semibold">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
+                                <input type="password" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Toggle Active -->
+        @if($u->id !== Auth::id())
+        <div class="modal fade" id="modalToggleActive{{ $u->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('users.toggle-active', $u) }}">
+                        @csrf
+                        @method('PATCH')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">{{ $u->aktif ? 'Nonaktifkan' : 'Aktifkan' }} Akun</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">
+                                Apakah Anda yakin ingin <strong>{{ $u->aktif ? 'menonaktifkan' : 'mengaktifkan' }}</strong> akun <strong>{{ $u->nama }}</strong>?
+                                @if($u->aktif)
+                                    Pengguna yang dinonaktifkan akan langsung keluar dari sistem.
+                                @endif
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn {{ $u->aktif ? 'btn-danger' : 'btn-success' }}">
+                                {{ $u->aktif ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endif
+    @endforeach
+
     <!-- Modal Add User -->
+    @can('create', \App\Models\User::class)
     <div class="modal fade" id="modalAddUser" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('users.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Pengguna Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
-                        <input type="text" name="nama" value="{{ old('nama') }}" class="form-control @error('nama') is-invalid @enderror" required maxlength="100">
-                        @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('users.store') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Pengguna Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Alamat Email <span class="text-danger">*</span></label>
-                        <input type="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" required maxlength="150">
-                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                            <input type="text" name="nama" value="{{ old('nama') }}" class="form-control @error('nama') is-invalid @enderror" required maxlength="100">
+                            @error('nama')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Alamat Email <span class="text-danger">*</span></label>
+                            <input type="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" required maxlength="150">
+                            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Peran <span class="text-danger">*</span></label>
+                            <select name="role" class="form-select @error('role') is-invalid @enderror" required>
+                                @foreach($roles as $roleKey => $roleLabel)
+                                    <option value="{{ $roleKey }}" {{ old('role') === $roleKey ? 'selected' : '' }}>{{ $roleLabel }}</option>
+                                @endforeach
+                            </select>
+                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kata Sandi <span class="text-danger">*</span></label>
+                            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required minlength="8" autocomplete="new-password">
+                            <div class="form-text">Minimal 8 karakter dengan kombinasi huruf dan angka.</div>
+                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
+                            <input type="password" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password">
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Peran <span class="text-danger">*</span></label>
-                        <select name="role" class="form-select @error('role') is-invalid @enderror" required>
-                            @foreach($roles as $roleKey => $roleLabel)
-                                <option value="{{ $roleKey }}" {{ old('role') === $roleKey ? 'selected' : '' }}>{{ $roleLabel }}</option>
-                            @endforeach
-                        </select>
-                        @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kata Sandi <span class="text-danger">*</span></label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" required minlength="8" autocomplete="new-password">
-                        <div class="form-text">Minimal 8 karakter dengan kombinasi huruf dan angka.</div>
-                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label fw-semibold">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
-                        <input type="password" name="password_confirmation" class="form-control" required minlength="8" autocomplete="new-password">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
 </x-app-layout>

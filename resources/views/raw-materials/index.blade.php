@@ -80,82 +80,18 @@
                                     <i class="bi bi-journal-text me-1"></i>Buku Besar
                                 </a>
                                 @can('update', $item)
-                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalEditMaterial{{ $item->id }}">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalEditMaterial{{ $item->id }}" title="Edit Bahan Baku">
                                         <i class="bi bi-pencil"></i>
                                     </button>
                                 @endcan
                                 @can('delete', $item)
-                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeleteMaterial{{ $item->id }}">
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalDeleteMaterial{{ $item->id }}" title="Hapus Bahan Baku">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 @endcan
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Modal Edit Material -->
-                    <div class="modal fade" id="modalEditMaterial{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('raw-materials.update', $item) }}" class="modal-content">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">Edit Bahan Baku: {{ $item->nama_bahan }}</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Nama Bahan <span class="text-danger">*</span></label>
-                                        <input type="text" name="nama_bahan" value="{{ $item->nama_bahan }}" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Satuan <span class="text-danger">*</span></label>
-                                        <input type="text" name="satuan" value="{{ $item->satuan }}" class="form-control" required>
-                                    </div>
-                                    <div class="row g-2">
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
-                                            <input type="number" step="0.01" name="stok_minimum" value="{{ $item->stok_minimum }}" class="form-control" required>
-                                        </div>
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
-                                            <input type="number" step="0.01" name="stok_maksimum" value="{{ $item->stok_maksimum }}" class="form-control" required>
-                                        </div>
-                                    </div>
-                                    <div class="small text-muted">
-                                        <i class="bi bi-info-circle me-1"></i>Perubahan stok hanya dapat dilakukan melalui form Mutasi Masuk/Keluar.
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Modal Delete Material -->
-                    @can('delete', $item)
-                    <div class="modal fade" id="modalDeleteMaterial{{ $item->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('raw-materials.destroy', $item) }}" class="modal-content">
-                                @csrf
-                                @method('DELETE')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold text-danger">Hapus Bahan Baku</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p class="mb-0">Apakah Anda yakin ingin menghapus bahan baku <strong>{{ $item->nama_bahan }}</strong>? Bahan baku yang sudah dipakai pada mutasi atau batch produksi tidak dapat dihapus.</p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-danger">Hapus Bahan Baku</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    @endcan
                 @endforeach
             </tbody>
 
@@ -165,120 +101,197 @@
         </x-data-table>
     </div>
 
+    {{-- Modals rendered outside table/card --}}
+    @foreach($rawMaterials as $item)
+        @can('update', $item)
+        <div class="modal fade" id="modalEditMaterial{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('raw-materials.update', $item) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit Bahan Baku: {{ $item->nama_bahan }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Bahan <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_bahan" value="{{ $item->nama_bahan }}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Satuan <span class="text-danger">*</span></label>
+                                <input type="text" name="satuan" value="{{ $item->satuan }}" class="form-control" required>
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" name="stok_minimum" value="{{ $item->stok_minimum }}" class="form-control" required>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
+                                    <input type="number" step="0.01" name="stok_maksimum" value="{{ $item->stok_maksimum }}" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="small text-muted">
+                                <i class="bi bi-info-circle me-1"></i>Perubahan stok hanya dapat dilakukan melalui form Mutasi Masuk/Keluar.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+
+        @can('delete', $item)
+        <div class="modal fade" id="modalDeleteMaterial{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('raw-materials.destroy', $item) }}">
+                        @csrf
+                        @method('DELETE')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">Hapus Bahan Baku</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">Apakah Anda yakin ingin menghapus bahan baku <strong>{{ $item->nama_bahan }}</strong>? Bahan baku yang sudah dipakai pada mutasi atau batch produksi tidak dapat dihapus.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-danger">Hapus Bahan Baku</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+    @endforeach
+
     <!-- Modal Record Movement (Masuk/Keluar) -->
+    @can('create', \App\Models\RawMaterial::class)
     <div class="modal fade" id="modalMovement" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('raw-materials.movement') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Pencatatan Mutasi Bahan Baku</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Pilih Bahan Baku <span class="text-danger">*</span></label>
-                        <select name="raw_material_id" class="form-select @error('raw_material_id') is-invalid @enderror" required>
-                            <option value="">-- Pilih Bahan Baku --</option>
-                            @foreach($rawMaterials as $rm)
-                                <option value="{{ $rm->id }}">{{ $rm->nama_bahan }} (Stok: {{ number_format($rm->stok_saat_ini, 2, ',', '.') }} {{ $rm->satuan }})</option>
-                            @endforeach
-                        </select>
-                        @error('raw_material_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('raw-materials.movement') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Pencatatan Mutasi Bahan Baku</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Pilih Bahan Baku <span class="text-danger">*</span></label>
+                            <select name="raw_material_id" class="form-select @error('raw_material_id') is-invalid @enderror" required>
+                                <option value="">-- Pilih Bahan Baku --</option>
+                                @foreach($rawMaterials as $rm)
+                                    <option value="{{ $rm->id }}">{{ $rm->nama_bahan }} (Stok: {{ number_format($rm->stok_saat_ini, 2, ',', '.') }} {{ $rm->satuan }})</option>
+                                @endforeach
+                            </select>
+                            @error('raw_material_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Jenis Transaksi <span class="text-danger">*</span></label>
-                        <div class="d-flex gap-3">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="jenis_transaksi" id="transMasuk" value="masuk" checked>
-                                <label class="form-check-label fw-semibold text-success" for="transMasuk">
-                                    Masuk (Penerimaan)
-                                </label>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Jenis Transaksi <span class="text-danger">*</span></label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="jenis_transaksi" id="transMasuk" value="masuk" checked>
+                                    <label class="form-check-label fw-semibold text-success" for="transMasuk">
+                                        Masuk (Penerimaan)
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="jenis_transaksi" id="transKeluar" value="keluar">
+                                    <label class="form-check-label fw-semibold text-danger" for="transKeluar">
+                                        Keluar (Penyesuaian / Afkir)
+                                    </label>
+                                </div>
                             </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="jenis_transaksi" id="transKeluar" value="keluar">
-                                <label class="form-check-label fw-semibold text-danger" for="transKeluar">
-                                    Keluar (Penyesuaian / Afkir)
-                                </label>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-semibold">Jumlah Mutasi <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" name="jumlah" value="{{ old('jumlah') }}" class="form-control @error('jumlah') is-invalid @enderror" placeholder="0.00" required min="0.01">
+                                @error('jumlah')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-6 mb-3">
+                                <label class="form-label fw-semibold">Tanggal <span class="text-danger">*</span></label>
+                                <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" class="form-control" required>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="row g-2">
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Jumlah Mutasi <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" name="jumlah" value="{{ old('jumlah') }}" class="form-control @error('jumlah') is-invalid @enderror" placeholder="0.00" required min="0.01">
-                            @error('jumlah')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Pemasok (Khusus Penerimaan Masuk)</label>
+                            <select name="supplier_id" class="form-select">
+                                <option value="">-- Tanpa Pemasok / Pengadaan Mandiri --</option>
+                                @foreach($suppliers as $sup)
+                                    <option value="{{ $sup->id }}">{{ $sup->nama_pemasok }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Tanggal <span class="text-danger">*</span></label>
-                            <input type="date" name="tanggal" value="{{ old('tanggal', date('Y-m-d')) }}" class="form-control" required>
+
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Catatan / Keterangan QC</label>
+                            <input type="text" name="catatan_qc" value="{{ old('catatan_qc') }}" class="form-control" placeholder="Contoh: Daging segar bersertifikat halal">
                         </div>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Pemasok (Khusus Penerimaan Masuk)</label>
-                        <select name="supplier_id" class="form-select">
-                            <option value="">-- Tanpa Pemasok / Pengadaan Mandiri --</option>
-                            @foreach($suppliers as $sup)
-                                <option value="{{ $sup->id }}">{{ $sup->nama_pemasok }}</option>
-                            @endforeach
-                        </select>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan ke Buku Besar</button>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Catatan / Keterangan QC</label>
-                        <input type="text" name="catatan_qc" value="{{ old('catatan_qc') }}" class="form-control" placeholder="Contoh: Daging segar bersertifikat halal">
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan ke Buku Besar</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
     <!-- Modal Add Raw Material -->
     <div class="modal fade" id="modalAddMaterial" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('raw-materials.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Bahan Baku Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Bahan Baku <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_bahan" value="{{ old('nama_bahan') }}" class="form-control @error('nama_bahan') is-invalid @enderror" placeholder="Contoh: Bawang Merah Goreng" required>
-                        @error('nama_bahan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('raw-materials.store') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Bahan Baku Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Satuan Ukuran <span class="text-danger">*</span></label>
-                        <input type="text" name="satuan" value="{{ old('satuan', 'kg') }}" class="form-control" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Stok Awal</label>
-                        <input type="number" step="0.01" name="stok_saat_ini" value="{{ old('stok_saat_ini', 0) }}" class="form-control" min="0">
-                        <small class="text-muted">Jika &gt; 0, otomatis tercatat sebagai mutasi masuk awal.</small>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Ambang Minimum <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" name="stok_minimum" value="{{ old('stok_minimum', 10) }}" class="form-control" required>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Bahan Baku <span class="text-danger">*</span></label>
+                            <input type="text" name="nama_bahan" value="{{ old('nama_bahan') }}" class="form-control @error('nama_bahan') is-invalid @enderror" placeholder="Contoh: Bawang Merah Goreng" required>
+                            @error('nama_bahan')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Ambang Maksimum <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" name="stok_maksimum" value="{{ old('stok_maksimum', 100) }}" class="form-control" required>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Satuan Ukuran <span class="text-danger">*</span></label>
+                            <input type="text" name="satuan" value="{{ old('satuan', 'kg') }}" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Stok Awal</label>
+                            <input type="number" step="0.01" name="stok_saat_ini" value="{{ old('stok_saat_ini', 0) }}" class="form-control" min="0">
+                            <small class="text-muted">Jika &gt; 0, otomatis tercatat sebagai mutasi masuk awal.</small>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6 mb-0">
+                                <label class="form-label fw-semibold">Ambang Minimum <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" name="stok_minimum" value="{{ old('stok_minimum', 10) }}" class="form-control" required>
+                            </div>
+                            <div class="col-6 mb-0">
+                                <label class="form-label fw-semibold">Ambang Maksimum <span class="text-danger">*</span></label>
+                                <input type="number" step="0.01" name="stok_maksimum" value="{{ old('stok_maksimum', 100) }}" class="form-control" required>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Tambah Bahan Baku</button>
-                </div>
-            </form>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Tambah Bahan Baku</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
 </x-app-layout>

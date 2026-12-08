@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
         toast.show();
     });
 
-    // Prevent double form submission by disabling submit button on submit
+    // Prevent double form submission only when form actually submits
     document.querySelectorAll('form').forEach((form) => {
-        form.addEventListener('submit', () => {
-            if (form.dataset.noDisable === 'true') {
+        form.addEventListener('submit', (event) => {
+            if (event.defaultPrevented || form.dataset.noDisable === 'true') {
                 return;
             }
             const submitBtns = form.querySelectorAll('button[type="submit"], input[type="submit"]');

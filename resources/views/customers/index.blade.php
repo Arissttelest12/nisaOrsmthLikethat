@@ -78,70 +78,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Modal Edit Customer -->
-                    <div class="modal fade" id="modalEditCustomer{{ $c->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('customers.update', $c) }}" class="modal-content">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">Edit Data Pelanggan</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Nama Pelanggan / Toko <span class="text-danger">*</span></label>
-                                        <input type="text" name="nama_pelanggan" value="{{ $c->nama_pelanggan }}" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Tipe Pelanggan <span class="text-danger">*</span></label>
-                                        <select name="tipe_pelanggan" class="form-select" required>
-                                            <option value="retail_langsung" {{ $c->tipe_pelanggan === 'retail_langsung' ? 'selected' : '' }}>Retail Langsung</option>
-                                            <option value="minimarket" {{ $c->tipe_pelanggan === 'minimarket' ? 'selected' : '' }}>Minimarket</option>
-                                            <option value="toko_oleh_oleh" {{ $c->tipe_pelanggan === 'toko_oleh_oleh' ? 'selected' : '' }}>Toko Oleh-Oleh</option>
-                                            <option value="distributor" {{ $c->tipe_pelanggan === 'distributor' ? 'selected' : '' }}>Distributor</option>
-                                        </select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Kontak / No. Telepon</label>
-                                        <input type="text" name="kontak" value="{{ $c->kontak }}" class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Alamat</label>
-                                        <textarea name="alamat" class="form-control" rows="2">{{ $c->alamat }}</textarea>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Modal Delete Customer -->
-                    @can('delete', $c)
-                    <div class="modal fade" id="modalDeleteCustomer{{ $c->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('customers.destroy', $c) }}" class="modal-content">
-                                @csrf
-                                @method('DELETE')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold text-danger">Hapus Pelanggan</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p class="mb-0">Apakah Anda yakin ingin menghapus pelanggan <strong>{{ $c->nama_pelanggan }}</strong>? Pelanggan yang sudah memiliki riwayat pesanan tidak dapat dihapus.</p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-danger">Hapus Pelanggan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    @endcan
                 @endforeach
             </tbody>
 
@@ -151,44 +87,119 @@
         </x-data-table>
     </div>
 
+    {{-- Modals rendered outside table/card --}}
+    @foreach($customers as $c)
+        @can('update', $c)
+        <div class="modal fade" id="modalEditCustomer{{ $c->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('customers.update', $c) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit Data Pelanggan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Pelanggan / Toko <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_pelanggan" value="{{ $c->nama_pelanggan }}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Tipe Pelanggan <span class="text-danger">*</span></label>
+                                <select name="tipe_pelanggan" class="form-select" required>
+                                    <option value="retail_langsung" {{ $c->tipe_pelanggan === 'retail_langsung' ? 'selected' : '' }}>Retail Langsung</option>
+                                    <option value="minimarket" {{ $c->tipe_pelanggan === 'minimarket' ? 'selected' : '' }}>Minimarket</option>
+                                    <option value="toko_oleh_oleh" {{ $c->tipe_pelanggan === 'toko_oleh_oleh' ? 'selected' : '' }}>Toko Oleh-Oleh</option>
+                                    <option value="distributor" {{ $c->tipe_pelanggan === 'distributor' ? 'selected' : '' }}>Distributor</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Kontak / No. Telepon</label>
+                                <input type="text" name="kontak" value="{{ $c->kontak }}" class="form-control">
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label fw-semibold">Alamat</label>
+                                <textarea name="alamat" class="form-control" rows="2">{{ $c->alamat }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+
+        @can('delete', $c)
+        <div class="modal fade" id="modalDeleteCustomer{{ $c->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('customers.destroy', $c) }}">
+                        @csrf
+                        @method('DELETE')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">Hapus Pelanggan</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">Apakah Anda yakin ingin menghapus pelanggan <strong>{{ $c->nama_pelanggan }}</strong>? Pelanggan yang sudah memiliki riwayat pesanan tidak dapat dihapus.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-danger">Hapus Pelanggan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+    @endforeach
+
     <!-- Modal Add Customer -->
+    @can('create', \App\Models\Customer::class)
     <div class="modal fade" id="modalAddCustomer" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('customers.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Pelanggan Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Pelanggan / Toko <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_pelanggan" value="{{ old('nama_pelanggan') }}" class="form-control @error('nama_pelanggan') is-invalid @enderror" placeholder="Contoh: Toko Manisan & Abon Berkah" required>
-                        @error('nama_pelanggan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('customers.store') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Pelanggan Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Tipe Pelanggan <span class="text-danger">*</span></label>
-                        <select name="tipe_pelanggan" class="form-select" required>
-                            <option value="retail_langsung">Retail Langsung (Konsumen Perorangan)</option>
-                            <option value="toko_oleh_oleh" selected>Toko Oleh-Oleh</option>
-                            <option value="minimarket">Minimarket</option>
-                            <option value="distributor">Distributor Regional</option>
-                        </select>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Pelanggan / Toko <span class="text-danger">*</span></label>
+                            <input type="text" name="nama_pelanggan" value="{{ old('nama_pelanggan') }}" class="form-control @error('nama_pelanggan') is-invalid @enderror" placeholder="Contoh: Toko Manisan & Abon Berkah" required>
+                            @error('nama_pelanggan')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Tipe Pelanggan <span class="text-danger">*</span></label>
+                            <select name="tipe_pelanggan" class="form-select" required>
+                                <option value="retail_langsung">Retail Langsung (Konsumen Perorangan)</option>
+                                <option value="toko_oleh_oleh" selected>Toko Oleh-Oleh</option>
+                                <option value="minimarket">Minimarket</option>
+                                <option value="distributor">Distributor Regional</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kontak / No. WhatsApp</label>
+                            <input type="text" name="kontak" value="{{ old('kontak') }}" class="form-control" placeholder="08xxxxxxxxxx">
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Alamat Pengiriman</label>
+                            <textarea name="alamat" class="form-control" rows="2" placeholder="Alamat lengkap tujuan pengiriman">{{ old('alamat') }}</textarea>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kontak / No. WhatsApp</label>
-                        <input type="text" name="kontak" value="{{ old('kontak') }}" class="form-control" placeholder="08xxxxxxxxxx">
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Pelanggan</button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Alamat Pengiriman</label>
-                        <textarea name="alamat" class="form-control" rows="2" placeholder="Alamat lengkap tujuan pengiriman">{{ old('alamat') }}</textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Pelanggan</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
 </x-app-layout>

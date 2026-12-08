@@ -140,6 +140,11 @@ body {
     box-shadow: none;
 }
 
+.modal-content {
+    background-color: $surface;
+    border: 1px solid $border-color;
+}
+
 // Touch target buttons on mobile
 .btn-mobile-touch {
     min-height: 44px;

@@ -69,68 +69,6 @@
                             </div>
                         </td>
                     </tr>
-
-                    <!-- Modal Edit Supplier -->
-                    <div class="modal fade" id="modalEditSup{{ $sup->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('suppliers.update', $sup) }}" class="modal-content">
-                                @csrf
-                                @method('PUT')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold">Edit Pemasok</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Nama Pemasok <span class="text-danger">*</span></label>
-                                        <input type="text" name="nama_pemasok" value="{{ $sup->nama_pemasok }}" class="form-control" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Kontak</label>
-                                        <input type="text" name="kontak" value="{{ $sup->kontak }}" class="form-control">
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Alamat</label>
-                                        <textarea name="alamat" class="form-control" rows="2">{{ $sup->alamat }}</textarea>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">Status Kemitraan</label>
-                                        <select name="status" class="form-select">
-                                            <option value="aktif" {{ $sup->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                            <option value="nonaktif" {{ $sup->status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-primary">Simpan</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-
-                    <!-- Modal Delete Supplier -->
-                    @can('delete', $sup)
-                    <div class="modal fade" id="modalDeleteSup{{ $sup->id }}" tabindex="-1" aria-hidden="true">
-                        <div class="modal-dialog">
-                            <form method="POST" action="{{ route('suppliers.destroy', $sup) }}" class="modal-content">
-                                @csrf
-                                @method('DELETE')
-                                <div class="modal-header">
-                                    <h5 class="modal-title fw-bold text-danger">Hapus Pemasok</h5>
-                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                </div>
-                                <div class="modal-body">
-                                    <p class="mb-0">Apakah Anda yakin ingin menghapus pemasok <strong>{{ $sup->nama_pemasok }}</strong>? Pemasok yang sudah tercatat pada transaksi mutasi bahan baku tidak dapat dihapus.</p>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                    <button type="submit" class="btn btn-danger">Hapus Pemasok</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    @endcan
                 @endforeach
             </tbody>
 
@@ -140,42 +78,115 @@
         </x-data-table>
     </div>
 
+    {{-- Modals rendered outside table/card to prevent HTML table foster-parenting --}}
+    @foreach($suppliers as $sup)
+        @can('update', $sup)
+        <div class="modal fade" id="modalEditSup{{ $sup->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('suppliers.update', $sup) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit Pemasok</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Pemasok <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_pemasok" value="{{ $sup->nama_pemasok }}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Kontak</label>
+                                <input type="text" name="kontak" value="{{ $sup->kontak }}" class="form-control">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Alamat</label>
+                                <textarea name="alamat" class="form-control" rows="2">{{ $sup->alamat }}</textarea>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label fw-semibold">Status Kemitraan</label>
+                                <select name="status" class="form-select">
+                                    <option value="aktif" {{ $sup->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                    <option value="nonaktif" {{ $sup->status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+
+        @can('delete', $sup)
+        <div class="modal fade" id="modalDeleteSup{{ $sup->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('suppliers.destroy', $sup) }}">
+                        @csrf
+                        @method('DELETE')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">Hapus Pemasok</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">Apakah Anda yakin ingin menghapus pemasok <strong>{{ $sup->nama_pemasok }}</strong>? Pemasok yang sudah tercatat pada transaksi mutasi bahan baku tidak dapat dihapus.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-danger">Hapus Pemasok</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+    @endforeach
+
     <!-- Modal Add Supplier -->
+    @can('create', \App\Models\Supplier::class)
     <div class="modal fade" id="modalAddSupplier" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('suppliers.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Pemasok Baru</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Pemasok <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_pemasok" value="{{ old('nama_pemasok') }}" class="form-control @error('nama_pemasok') is-invalid @enderror" placeholder="Contoh: Peternakan Barokah Jaya" required>
-                        @error('nama_pemasok')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('suppliers.store') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Pemasok Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kontak / No. WhatsApp</label>
-                        <input type="text" name="kontak" value="{{ old('kontak') }}" class="form-control" placeholder="08xxxxxxxxxx">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Pemasok <span class="text-danger">*</span></label>
+                            <input type="text" name="nama_pemasok" value="{{ old('nama_pemasok') }}" class="form-control @error('nama_pemasok') is-invalid @enderror" placeholder="Contoh: Peternakan Barokah Jaya" required>
+                            @error('nama_pemasok')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kontak / No. WhatsApp</label>
+                            <input type="text" name="kontak" value="{{ old('kontak') }}" class="form-control" placeholder="08xxxxxxxxxx">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Alamat Lengkap</label>
+                            <textarea name="alamat" class="form-control" rows="2" placeholder="Alamat gudang / kantor pemasok">{{ old('alamat') }}</textarea>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Status</label>
+                            <select name="status" class="form-select">
+                                <option value="aktif" selected>Aktif</option>
+                                <option value="nonaktif">Nonaktif</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Alamat Lengkap</label>
-                        <textarea name="alamat" class="form-control" rows="2" placeholder="Alamat gudang / kantor pemasok">{{ old('alamat') }}</textarea>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Pemasok</button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Status</label>
-                        <select name="status" class="form-select">
-                            <option value="aktif" selected>Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Pemasok</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
 </x-app-layout>

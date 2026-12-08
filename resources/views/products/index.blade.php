@@ -108,72 +108,6 @@
                                     </div>
                                 </td>
                             </tr>
-
-                            <!-- Modal Edit Variant -->
-                            <div class="modal fade" id="modalEditVariant{{ $variant->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <form method="POST" action="{{ route('products.update-variant', $variant) }}" class="modal-content">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="hidden" name="product_id" value="{{ $prod->id }}">
-                                        <div class="modal-header">
-                                            <h5 class="modal-title fw-bold">Edit Varian: {{ $variant->sku }}</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <div class="mb-3">
-                                                <label class="form-label fw-semibold">Ukuran Kemasan <span class="text-danger">*</span></label>
-                                                <input type="text" name="ukuran_kemasan" value="{{ $variant->ukuran_kemasan }}" class="form-control" required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-semibold">Kode SKU <span class="text-danger">*</span></label>
-                                                <input type="text" name="sku" value="{{ $variant->sku }}" class="form-control" required>
-                                            </div>
-                                            <div class="mb-3">
-                                                <label class="form-label fw-semibold">Harga Jual Satuan (Rp) <span class="text-danger">*</span></label>
-                                                <input type="number" step="100" name="harga_jual" value="{{ $variant->harga_jual }}" class="form-control" required>
-                                            </div>
-                                            <div class="row g-2">
-                                                <div class="col-6 mb-3">
-                                                    <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
-                                                    <input type="number" name="stok_minimum" value="{{ $variant->stok_minimum }}" class="form-control" required>
-                                                </div>
-                                                <div class="col-6 mb-3">
-                                                    <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
-                                                    <input type="number" name="stok_maksimum" value="{{ $variant->stok_maksimum }}" class="form-control" required>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-primary">Simpan Varian</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-
-                            <!-- Modal Delete Variant -->
-                            @can('delete', $variant)
-                            <div class="modal fade" id="modalDeleteVariant{{ $variant->id }}" tabindex="-1" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <form method="POST" action="{{ route('products.destroy-variant', $variant) }}" class="modal-content">
-                                        @csrf
-                                        @method('DELETE')
-                                        <div class="modal-header">
-                                            <h5 class="modal-title fw-bold text-danger">Hapus Varian</h5>
-                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                                        </div>
-                                        <div class="modal-body">
-                                            <p class="mb-0">Apakah Anda yakin ingin menghapus varian <strong>{{ $variant->sku }} ({{ $variant->ukuran_kemasan }})</strong>? Varian yang sudah memiliki batch produksi, pesanan, atau mutasi stok tidak dapat dihapus.</p>
-                                        </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                                            <button type="submit" class="btn btn-danger">Hapus Varian</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                            @endcan
                         @empty
                             <tr>
                                 <td colspan="7" class="text-center text-muted py-3">Belum ada varian kemasan untuk produk ini.</td>
@@ -183,61 +117,6 @@
                 </table>
             </div>
         </div>
-
-        <!-- Modal Edit Product -->
-        <div class="modal fade" id="modalEditProd{{ $prod->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-                <form method="POST" action="{{ route('products.update', $prod) }}" class="modal-content">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold">Edit Informasi Produk</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
-                            <input type="text" name="nama_produk" value="{{ $prod->nama_produk }}" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                            <input type="text" name="kategori" value="{{ $prod->kategori }}" class="form-control" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Deskripsi</label>
-                            <textarea name="deskripsi" class="form-control" rows="3">{{ $prod->deskripsi }}</textarea>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary">Simpan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <!-- Modal Delete Product -->
-        @can('delete', $prod)
-        <div class="modal fade" id="modalDeleteProd{{ $prod->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog">
-                <form method="POST" action="{{ route('products.destroy', $prod) }}" class="modal-content">
-                    @csrf
-                    @method('DELETE')
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-bold text-danger">Hapus Produk</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p class="mb-0">Apakah Anda yakin ingin menghapus produk <strong>{{ $prod->nama_produk }}</strong>? Pastikan seluruh varian kemasan pada produk ini telah dihapus terlebih dahulu.</p>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-danger">Hapus Produk</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-        @endcan
     @empty
         <div class="card card-siabon p-5 text-center text-muted">
             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
@@ -249,86 +128,226 @@
         {{ $products->links() }}
     </div>
 
+    {{-- Modals rendered outside cards and tables --}}
+    @foreach($products as $prod)
+        @can('update', $prod)
+        <div class="modal fade" id="modalEditProd{{ $prod->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('products.update', $prod) }}">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold">Edit Informasi Produk</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
+                                <input type="text" name="nama_produk" value="{{ $prod->nama_produk }}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
+                                <input type="text" name="kategori" value="{{ $prod->kategori }}" class="form-control" required>
+                            </div>
+                            <div class="mb-0">
+                                <label class="form-label fw-semibold">Deskripsi</label>
+                                <textarea name="deskripsi" class="form-control" rows="3">{{ $prod->deskripsi }}</textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+
+        @can('delete', $prod)
+        <div class="modal fade" id="modalDeleteProd{{ $prod->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <form method="POST" action="{{ route('products.destroy', $prod) }}">
+                        @csrf
+                        @method('DELETE')
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">Hapus Produk</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p class="mb-0">Apakah Anda yakin ingin menghapus produk <strong>{{ $prod->nama_produk }}</strong>? Pastikan seluruh varian kemasan pada produk ini telah dihapus terlebih dahulu.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-danger">Hapus Produk</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        @endcan
+
+        @foreach($prod->variants as $variant)
+            @can('update', $variant)
+            <div class="modal fade" id="modalEditVariant{{ $variant->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="POST" action="{{ route('products.update-variant', $variant) }}">
+                            @csrf
+                            @method('PUT')
+                            <input type="hidden" name="product_id" value="{{ $prod->id }}">
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold">Edit Varian: {{ $variant->sku }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Ukuran Kemasan <span class="text-danger">*</span></label>
+                                    <input type="text" name="ukuran_kemasan" value="{{ $variant->ukuran_kemasan }}" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Kode SKU <span class="text-danger">*</span></label>
+                                    <input type="text" name="sku" value="{{ $variant->sku }}" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Harga Jual Satuan (Rp) <span class="text-danger">*</span></label>
+                                    <input type="number" step="100" name="harga_jual" value="{{ $variant->harga_jual }}" class="form-control" required>
+                                </div>
+                                <div class="row g-2">
+                                    <div class="col-6 mb-0">
+                                        <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
+                                        <input type="number" name="stok_minimum" value="{{ $variant->stok_minimum }}" class="form-control" required>
+                                    </div>
+                                    <div class="col-6 mb-0">
+                                        <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
+                                        <input type="number" name="stok_maksimum" value="{{ $variant->stok_maksimum }}" class="form-control" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-primary">Simpan Varian</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @endcan
+
+            @can('delete', $variant)
+            <div class="modal fade" id="modalDeleteVariant{{ $variant->id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <form method="POST" action="{{ route('products.destroy-variant', $variant) }}">
+                            @csrf
+                            @method('DELETE')
+                            <div class="modal-header">
+                                <h5 class="modal-title fw-bold text-danger">Hapus Varian</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p class="mb-0">Apakah Anda yakin ingin menghapus varian <strong>{{ $variant->sku }} ({{ $variant->ukuran_kemasan }})</strong>? Varian yang sudah memiliki batch produksi, pesanan, atau mutasi stok tidak dapat dihapus.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                                <button type="submit" class="btn btn-danger">Hapus Varian</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            @endcan
+        @endforeach
+    @endforeach
+
     <!-- Modal Add Product -->
+    @can('create', \App\Models\Product::class)
     <div class="modal fade" id="modalAddProduct" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('products.store') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Produk Utama</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_produk" value="{{ old('nama_produk') }}" class="form-control @error('nama_produk') is-invalid @enderror" placeholder="Contoh: Abon Ayam Pedas Manis Karwati" required>
-                        @error('nama_produk')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            <div class="modal-content">
+                <form method="POST" action="{{ route('products.store') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Produk Utama</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
-                        <input type="text" name="kategori" value="{{ old('kategori', 'abon') }}" class="form-control" required>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Nama Produk <span class="text-danger">*</span></label>
+                            <input type="text" name="nama_produk" value="{{ old('nama_produk') }}" class="form-control @error('nama_produk') is-invalid @enderror" placeholder="Contoh: Abon Ayam Pedas Manis Karwati" required>
+                            @error('nama_produk')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kategori <span class="text-danger">*</span></label>
+                            <input type="text" name="kategori" value="{{ old('kategori', 'abon') }}" class="form-control" required>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Deskripsi Singkat</label>
+                            <textarea name="deskripsi" class="form-control" rows="3" placeholder="Informasi komposisi produk">{{ old('deskripsi') }}</textarea>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Deskripsi Singkat</label>
-                        <textarea name="deskripsi" class="form-control" rows="3" placeholder="Informasi komposisi produk">{{ old('deskripsi') }}</textarea>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Produk</button>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Produk</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
     </div>
 
     <!-- Modal Add Variant -->
     <div class="modal fade" id="modalAddVariant" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog">
-            <form method="POST" action="{{ route('products.store-variant') }}" class="modal-content">
-                @csrf
-                <div class="modal-header">
-                    <h5 class="modal-title fw-bold">Tambah Varian Kemasan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Pilih Produk Utama <span class="text-danger">*</span></label>
-                        <select name="product_id" class="form-select" required>
-                            <option value="">-- Pilih Produk --</option>
-                            @foreach($products as $p)
-                                <option value="{{ $p->id }}">{{ $p->nama_produk }}</option>
-                            @endforeach
-                        </select>
+            <div class="modal-content">
+                <form method="POST" action="{{ route('products.store-variant') }}">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Tambah Varian Kemasan</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Ukuran Kemasan <span class="text-danger">*</span></label>
-                        <input type="text" name="ukuran_kemasan" value="{{ old('ukuran_kemasan') }}" class="form-control" placeholder="Contoh: 100g, 250g, 500g" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Kode SKU Unik <span class="text-danger">*</span></label>
-                        <input type="text" name="sku" value="{{ old('sku') }}" class="form-control @error('sku') is-invalid @enderror" placeholder="Contoh: ABN-AYM-250G" required>
-                        @error('sku')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Harga Jual Satuan (Rp) <span class="text-danger">*</span></label>
-                        <input type="number" step="100" name="harga_jual" value="{{ old('harga_jual') }}" class="form-control" placeholder="60000" required>
-                    </div>
-                    <div class="row g-2">
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
-                            <input type="number" name="stok_minimum" value="{{ old('stok_minimum', 15) }}" class="form-control" required>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Pilih Produk Utama <span class="text-danger">*</span></label>
+                            <select name="product_id" class="form-select" required>
+                                <option value="">-- Pilih Produk --</option>
+                                @foreach($products as $p)
+                                    <option value="{{ $p->id }}">{{ $p->nama_produk }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        <div class="col-6 mb-3">
-                            <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
-                            <input type="number" name="stok_maksimum" value="{{ old('stok_maksimum', 200) }}" class="form-control" required>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ukuran Kemasan <span class="text-danger">*</span></label>
+                            <input type="text" name="ukuran_kemasan" value="{{ old('ukuran_kemasan') }}" class="form-control" placeholder="Contoh: 100g, 250g, 500g" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kode SKU Unik <span class="text-danger">*</span></label>
+                            <input type="text" name="sku" value="{{ old('sku') }}" class="form-control @error('sku') is-invalid @enderror" placeholder="Contoh: ABN-AYM-250G" required>
+                            @error('sku')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Harga Jual Satuan (Rp) <span class="text-danger">*</span></label>
+                            <input type="number" step="100" name="harga_jual" value="{{ old('harga_jual') }}" class="form-control" placeholder="60000" required>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6 mb-0">
+                                <label class="form-label fw-semibold">Stok Minimum <span class="text-danger">*</span></label>
+                                <input type="number" name="stok_minimum" value="{{ old('stok_minimum', 15) }}" class="form-control" required>
+                            </div>
+                            <div class="col-6 mb-0">
+                                <label class="form-label fw-semibold">Stok Maksimum <span class="text-danger">*</span></label>
+                                <input type="number" name="stok_maksimum" value="{{ old('stok_maksimum', 200) }}" class="form-control" required>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary">Simpan Varian</button>
-                </div>
-            </form>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan Varian</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
+    @endcan
 </x-app-layout>
