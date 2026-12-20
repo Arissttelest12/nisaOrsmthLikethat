@@ -31,7 +31,8 @@ FROM node:24-alpine AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
-COPY vite.config.js resources ./
+COPY vite.config.js ./
+COPY resources ./resources
 COPY public ./public
 RUN npm run build
 
