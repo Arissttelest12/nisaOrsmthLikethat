@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('production_batches', function (Blueprint $table) {
-            $table->decimal('sisa_stok', 12, 2)->default(0)->after('jumlah_dihasilkan');
+            $table->decimal('sisa_stok', 12, 2)->default(0);
             $table->index(['product_variant_id', 'status_qc', 'tanggal_kedaluwarsa'], 'idx_batch_fefo');
         });
 
@@ -41,17 +41,23 @@ return new class extends Migration
         Schema::table('stock_alerts', function (Blueprint $table) {
             $table->foreignId('production_batch_id')
                 ->nullable()
-                ->after('product_variant_id')
                 ->constrained('production_batches')
                 ->onDelete('cascade');
-
-            $table->enum('tipe_alert', [
-                'stok_minimum',
-                'stok_maksimum',
-                'akan_kedaluwarsa',
-                'kedaluwarsa',
-            ])->change();
         });
+
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE stock_alerts DROP CONSTRAINT IF EXISTS stock_alerts_tipe_alert_check');
+            DB::statement("ALTER TABLE stock_alerts ADD CONSTRAINT stock_alerts_tipe_alert_check CHECK (tipe_alert IN ('stok_minimum', 'stok_maksimum', 'akan_kedaluwarsa', 'kedaluwarsa'))");
+        } else {
+            Schema::table('stock_alerts', function (Blueprint $table) {
+                $table->enum('tipe_alert', [
+                    'stok_minimum',
+                    'stok_maksimum',
+                    'akan_kedaluwarsa',
+                    'kedaluwarsa',
+                ])->change();
+            });
+        }
     }
 
     public function down(): void
@@ -63,12 +69,19 @@ return new class extends Migration
         Schema::table('stock_alerts', function (Blueprint $table) {
             $table->dropForeign(['production_batch_id']);
             $table->dropColumn('production_batch_id');
-
-            $table->enum('tipe_alert', [
-                'stok_minimum',
-                'stok_maksimum',
-            ])->change();
         });
+
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE stock_alerts DROP CONSTRAINT IF EXISTS stock_alerts_tipe_alert_check');
+            DB::statement("ALTER TABLE stock_alerts ADD CONSTRAINT stock_alerts_tipe_alert_check CHECK (tipe_alert IN ('stok_minimum', 'stok_maksimum'))");
+        } else {
+            Schema::table('stock_alerts', function (Blueprint $table) {
+                $table->enum('tipe_alert', [
+                    'stok_minimum',
+                    'stok_maksimum',
+                ])->change();
+            });
+        }
 
         Schema::table('production_batches', function (Blueprint $table) {
             $table->dropIndex('idx_batch_fefo');
