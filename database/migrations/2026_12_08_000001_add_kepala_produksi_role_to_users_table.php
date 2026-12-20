@@ -12,20 +12,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
-            DB::statement("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('administrator', 'manajer', 'admin_gudang', 'kepala_produksi', 'staf_distribusi'))");
-        } else {
-            Schema::table('users', function (Blueprint $table) {
-                $table->enum('role', [
-                    'administrator',
-                    'manajer',
-                    'admin_gudang',
-                    'kepala_produksi',
-                    'staf_distribusi',
-                ])->default('admin_gudang')->change();
-            });
-        }
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', [
+                'administrator',
+                'manajer',
+                'admin_gudang',
+                'kepala_produksi',
+                'staf_distribusi',
+            ])->default('admin_gudang')->change();
+        });
     }
 
     /**
@@ -37,18 +32,13 @@ return new class extends Migration
             ->where('role', 'kepala_produksi')
             ->update(['role' => 'admin_gudang']);
 
-        if (DB::getDriverName() === 'pgsql') {
-            DB::statement('ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check');
-            DB::statement("ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('administrator', 'manajer', 'admin_gudang', 'staf_distribusi'))");
-        } else {
-            Schema::table('users', function (Blueprint $table) {
-                $table->enum('role', [
-                    'administrator',
-                    'manajer',
-                    'admin_gudang',
-                    'staf_distribusi',
-                ])->default('admin_gudang')->change();
-            });
-        }
+        Schema::table('users', function (Blueprint $table) {
+            $table->enum('role', [
+                'administrator',
+                'manajer',
+                'admin_gudang',
+                'staf_distribusi',
+            ])->default('admin_gudang')->change();
+        });
     }
 };
